@@ -146,6 +146,19 @@ documented contracts, server-side validation, consistent errors, and
 pagination. Generated client types can reduce drift between Python and
 TypeScript.
 
+**Frontend/backend seam.** Deploy the website and other frontends separately
+from the API, with each frontend's API base URL supplied by environment-specific
+configuration rather than hard-coded (for example, local, staging, and
+production). Decide whether configuration is injected at build time or runtime
+for each deployment; browser-visible configuration must not contain secrets.
+When a frontend and API have different origins, configure FastAPI CORS with an
+explicit allowlist of the frontend origins for that environment and only the
+methods and headers required by the API, including preflight requests. If
+credentials are used, allow only the intended origins and configure credential
+handling explicitly; CORS does not replace authentication or authorization.
+Validate the connection, preflight behavior, and error handling for each
+frontend in its deployed environment.
+
 **Automation.** Scheduled synchronization, alerts, reports, and notifications
 are background work. Introduce a durable queue and worker when requirements
 call for retries or work beyond the request lifecycle. Workflows should invoke
@@ -203,7 +216,10 @@ The existing monorepo already provides suitable high-level boundaries:
 Inside a proposed `services/api/`, organize by domain rather than placing all
 routes, database models, and business logic in global folders. A domain can
 contain routes and schemas, use cases, rules, and adapters; keep the structure
-proportionate to its complexity.
+proportionate to its complexity. FastAPI's official
+[Bigger Applications - Multiple Files](https://fastapi.tiangolo.com/tutorial/bigger-applications/)
+guide illustrates Python packages and `APIRouter` composition for a single
+application; domain grouping is the additional recommendation here.
 
 The current [website](./uis/website/README.md) simulates lead submission and
 contains TypeScript milestone utilities. The [talent tracker](./uis/talent-pipeline-tracker/README.md)
@@ -226,7 +242,19 @@ contract, data migration decision, and appropriate security controls.
 | External systems | Adapter per WMS, ERP, and carrier | Proposed; actual interfaces and ownership require discovery |
 | AI | Controlled access to APIs and approved knowledge | Proposed; provider, evaluation, and approval policies remain open |
 
-## 9. Sequence for architectural validation
+## 9. Risks and actions
+
+| Risk | Action before or during validation |
+| --- | --- |
+| Unknown WMS, ERP, or carrier interfaces delay integration or constrain functionality | Inventory each system's supported interfaces, access, limits, and ownership with its provider; test a representative exchange before committing to a delivery scope. |
+| Stale or conflicting data leads to incorrect operational decisions | Agree on an authority and freshness target per entity; expose source and synchronization status, and define reconciliation and escalation for discrepancies. |
+| Cross-system failures leave partially completed work | Define pending and failure states, idempotent retries, and operator recovery for each workflow; exercise failure and reconciliation scenarios. |
+| Weak access controls or inappropriate data transfers expose client or personal data | Define client-scoped permissions and retention requirements; review cross-border transfers and provider terms with privacy and legal stakeholders, and test authorization. |
+| Tight coupling makes the monolith difficult to change or extract | Assign domain ownership, enforce explicit module interfaces, and review dependencies during representative workflow validation. |
+| Incorrect deployment configuration breaks frontend access or exposes the API to unintended origins | Inventory frontend origins and API URLs per environment; verify CORS, credentials, and connectivity in each deployment before release. |
+| Unvalidated automation or AI recommendations cause incorrect decisions | Define eligible actions, evaluation criteria, and human approval or escalation; test with representative cases before enabling consequential use. |
+
+## 10. Sequence for architectural validation
 
 This is an ordering for decisions and validation, not authorization to
 implement:
@@ -244,7 +272,7 @@ implement:
 6. **Revisit boundaries:** reassess the monolith, worker needs, and analytics
    infrastructure as actual requirements and operating evidence emerge.
 
-## 10. Questions for stakeholders
+## 11. Questions for stakeholders
 
 - Which outcome should drive the first delivery: inventory visibility,
   commercial leads, shipment tracking, or another priority?
