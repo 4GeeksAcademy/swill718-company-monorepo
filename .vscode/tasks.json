@@ -1,0 +1,11 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run Talent Pipeline Tracker",
+			"type": "shell",
+			"command": "npm --prefix uis/talent-pipeline-tracker run dev -- --hostname 127.0.0.1 --port 3000",
+			"isBackground": true
+		}
+	]
+}
