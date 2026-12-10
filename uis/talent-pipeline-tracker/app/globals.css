@@ -28,6 +28,10 @@ button:disabled, select:disabled { cursor: not-allowed; opacity: .63; }
 .workspace-label { color: var(--muted); font-weight: 550; }
 .internal-label { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; color: var(--muted); font-size: 12px; }
 .internal-label > span { width: 7px; height: 7px; border-radius: 50%; background: #419273; }
+.topbar-nav { display: flex; align-items: center; gap: 4px; }
+.topbar-link { padding: 4px 10px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600; color: var(--muted); transition: background .15s, color .15s; }
+.topbar-link:hover { background: #ecf3ef; color: var(--ink); }
+.topbar-link[aria-current="page"] { color: var(--green); background: #e6f4eb; }
 
 .workspace { width: 100%; max-width: 1336px; margin: 0 auto; padding: 39px 32px 48px; }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
@@ -135,6 +139,64 @@ body:has(.panel[open]) { overflow: hidden; }
 .delete-confirm { margin-top: 10px; }
 .danger { color: #923b3b; }
 .notes-empty, .progress-grid + p { margin-top: 9px; }
+
+/* ── Incident Analyzer (CX workspace) ──────────────────────────── */
+.incident-analyzer { max-width: 1336px; margin: 0 auto; padding: 39px 32px 48px; }
+
+.drop-zone { border: 2px dashed var(--line); border-radius: 16px; background: #fff; padding: 48px; display: grid; place-items: center; transition: border-color .2s, background .2s; min-height: 320px; }
+.drop-zone:hover, .drop-zone.drag-over { border-color: var(--green); background: #fcfffd; }
+
+.empty-state, .loading-state, .error-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+.empty-state h2, .error-state h2 { font-size: 20px; font-weight: 700; }
+.empty-state p, .error-state p { color: var(--muted); max-width: 420px; line-height: 1.55; }
+.empty-state .caption { font-size: 12px; color: #7a8d84; }
+.empty-state svg, .error-state svg { color: var(--muted); margin-bottom: 8px; }
+.error-state svg { color: #f43f5e; }
+.empty-state .button { margin-top: 8px; }
+
+.loading-state .spinner { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--green); animation: spin .7s linear infinite; margin-bottom: 8px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-state .caption { font-size: 12px; color: #7a8d84; }
+
+.report-container { display: flex; flex-direction: column; gap: 20px; }
+.report-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.source-badge { font-size: 12px; color: var(--muted); background: #eef3f0; padding: 4px 10px; border-radius: 6px; }
+
+.metrics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.metrics-grid .metric { display: block; }
+.metrics-grid .metric-label { font-size: 12px; color: var(--muted); font-weight: 650; text-transform: uppercase; letter-spacing: .04em; }
+
+.breakdown-section { background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 20px; }
+.breakdown-section h3 { font-size: 16px; font-weight: 700; margin-bottom: 12px; letter-spacing: -.02em; }
+
+.breakdown-table { margin: 0 -20px; width: calc(100% + 40px); }
+.breakdown-table th, .breakdown-table td { padding: 9px 20px; }
+.breakdown-table td.num, .breakdown-table th.num { text-align: right; }
+.breakdown-table tbody tr:last-child td { border-bottom: 0; }
+
+.report-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+.sat-summary { color: var(--muted); margin-bottom: 16px; font-size: 15px; line-height: 1.55; }
+.sat-summary strong { color: var(--ink); }
+
+.sat-bars { display: flex; flex-direction: column; gap: 10px; }
+.sat-bar-row { display: grid; grid-template-columns: 200px 1fr 40px; align-items: center; gap: 12px; }
+.sat-label { font-size: 13px; text-align: right; }
+.sat-label strong { font-size: 15px; }
+.sat-bar-track { height: 22px; background: #ecf0ed; border-radius: 8px; overflow: hidden; }
+.sat-bar-fill { height: 100%; border-radius: 8px; transition: width .4s ease; min-width: 4px; }
+.sat-count { font-weight: 700; font-size: 15px; text-align: center; }
+
+@media (max-width: 940px) {
+  .report-columns { grid-template-columns: 1fr; }
+  .metrics-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 680px) {
+  .incident-analyzer { padding: 25px 14px 28px; }
+  .sat-bar-row { grid-template-columns: 1fr 80px 30px; }
+  .sat-label { text-align: left; font-size: 12px; }
+}
 .feedback { margin: 8px 0; padding: 9px 11px; border-radius: 7px; line-height: 1.5; }
 .feedback.error { color: #822e2e; background: #fbecec; }
 .feedback.success { color: #215b43; background: #e9f5ed; }
