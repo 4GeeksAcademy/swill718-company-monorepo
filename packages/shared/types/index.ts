@@ -1,9 +1,7 @@
 /**
  * Shared types for transversal project apps.
- * Extend with domain types (e.g. Location, Sale, Customer) as needed.
  */
 
-// Example placeholder — replace with your domain types
 export type Id = string;
 
 export interface BaseEntity {
@@ -11,3 +9,17 @@ export interface BaseEntity {
   createdAt?: string;
   updatedAt?: string;
 }
+
+// TrackFlow Incident Analysis
+export type {
+  IncidentRecord,
+  AnalysisReport,
+} from "./incident";
+
+export {
+  VALID_CATEGORIES,
+  VALID_STATUSES,
+  VALID_COUNTRIES,
+  CARRIERS_BY_COUNTRY,
+  SATISFACTION_LABELS,
+} from "./incident";

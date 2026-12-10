@@ -78,6 +78,10 @@ export function Workspace({ children }: { children: ReactNode }) {
         <Link href={listHref} className="brand" scroll={false}><span className="brand-mark"><Icon name="logo" size={24} /></span>TrackFlow</Link>
         <span className="topbar-divider" />
         <span className="workspace-label">People Operations</span>
+        <nav className="topbar-nav">
+          <Link href={listHref} className="topbar-link" scroll={false}>Pipeline</Link>
+          <Link href="/incidents" className="topbar-link">Incidents</Link>
+        </nav>
         <span className="internal-label"><span />Demo workspace</span>
       </div>
     </header>

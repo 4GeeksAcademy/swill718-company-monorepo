@@ -1,0 +1,101 @@
+incident_id,date,country,customer_type,tracking_number,carrier,category,description,status,customer_email,satisfaction_score
+TRF-000001,2026-01-15,US,B2B,TRK96637649,UPS,WRONG_ADDRESS,Delivery photo shows different entrance than customers building,CLOSED,david.brown97@gmail.com,3
+TRF-000002,2026-02-08,ES,B2C,TRK82160068,MRW,WRONG_ADDRESS,Parcel left at neighbors address not at customer door,DISCARDED,elena.martinez17@yahoo.com,
+TRF-000003,2026-01-22,US,B2C,TRK31172421,FEDEX,WRONG_ADDRESS,Address label printed incorrectly missing apartment number,CLOSED,elena.martinez79@company.es,1
+TRF-000004,2026-03-09,US,B2C,TRK23903144,DHL_US,WRONG_ADDRESS,Parcel left at neighbors address not at customer door,CLOSED,sarah.smith14@company.es,5
+TRF-000005,2026-05-28,US,B2B,TRK38270233,DHL_US,DELAYED_DELIVERY,Customer complaining about delivery being 3 days late,OPEN,john.martinez65@hotmail.com,
+TRF-000006,2026-03-21,ES,B2C,TRK95132217,MRW,DELAYED_DELIVERY,Shipment delayed at customs clearance expected delay 2 days,CLOSED,sarah.garcia1@yahoo.com,2
+TRF-000007,2026-02-23,US,B2B,TRK69302158,UPS,LOST_PARCEL,Delivery driver confirmed drop-off but package missing,OPEN,laura.davis2@gmail.com,
+TRF-000008,2026-03-02,US,B2C,TRK14835614,DHL_US,WRONG_ADDRESS,Delivery photo shows different entrance than customers building,OPEN,james.davis19@hotmail.com,
+TRF-000009,2026-06-25,ES,B2C,TRK15354599,DHL_ES,DELAYED_DELIVERY,Customer complaining about delivery being 3 days late,CLOSED,john.johnson86@gmail.com,2
+TRF-000010,2026-03-24,US,B2C,TRK30743797,DHL_US,WRONG_ADDRESS,Parcel left at neighbors address not at customer door,CLOSED,maria.lopez53@gmail.com,2
+TRF-000011,2026-07-28,ES,B2B,TRK99913412,LOCAL_ES,DELAYED_DELIVERY,Delivery delayed due to weather conditions in sorting facility,OPEN,sarah.lopez90@gmail.com,
+TRF-000012,2026-04-01,US,B2B,TRK39854548,FEDEX,LOST_PARCEL,Package marked as delivered but customer never received it,OPEN,david.brown40@outlook.com,
+TRF-000013,2026-07-22,US,B2C,TRK54058573,FEDEX,WRONG_ADDRESS,Delivery photo shows different entrance than customers building,OPEN,carlos.martinez45@company.es,
+TRF-000014,2026-02-20,ES,B2C,TRK25480907,MRW,RETURN_REQUEST,Customer no longer needs the item wants to return,CLOSED,maria.rodriguez34@gmail.com,4
+TRF-000015,2026-10-07,ES,B2C,TRK52101056,DHL_ES,DELAYED_DELIVERY,Shipment delayed at customs clearance expected delay 2 days,OPEN,james.davis15@hotmail.com,
+TRF-000016,2026-06-14,ES,B2B,TRK68526649,MRW,DAMAGE,Box arrived crushed with visible damage to contents,CLOSED,elena.davis88@outlook.com,3
+TRF-000017,2026-11-14,ES,B2C,TRK93638503,DHL_ES,DELAYED_DELIVERY,Customer complaining about delivery being 3 days late,OPEN,carlos.martinez65@yahoo.com,
+TRF-000018,2026-11-24,US,B2B,TRK49682169,FEDEX,DELAYED_DELIVERY,"Operational delay at hub, rescheduled for next day delivery",DISCARDED,maria.johnson54@hotmail.com,
+TRF-000019,2026-05-07,US,B2C,TRK86384014,DHL_US,RETURN_REQUEST,Customer no longer needs the item wants to return,OPEN,laura.davis1@yahoo.com,
+TRF-000020,2026-09-16,US,B2B,TRK91424737,DHL_US,DELAYED_DELIVERY,Customer complaining about delivery being 3 days late,OPEN,david.torres57@outlook.com,
+TRF-000021,2026-11-10,ES,B2B,TRK48089166,MRW,WRONG_ADDRESS,Package delivered to wrong street name similar spelling,OPEN,james.brown12@outlook.com,
+TRF-000022,2026-02-15,US,B2C,TRK29777514,UPS,RETURN_REQUEST,Customer wants to return item received in wrong size,CLOSED,ana.johnson61@company.es,2
+TRF-000023,2026-02-25,ES,B2C,TRK61536717,SEUR,DELAYED_DELIVERY,Shipment delayed at customs clearance expected delay 2 days,CLOSED,laura.johnson19@gmail.com,2
+TRF-000024,2026-02-15,ES,B2B,TRK33607110,SEUR,DELAYED_DELIVERY,"Operational delay at hub, rescheduled for next day delivery",CLOSED,david.garcia72@outlook.com,3
+TRF-000025,2026-10-27,US,B2C,TRK99600766,FEDEX,RETURN_REQUEST,Customer wants to exchange for different color variant,DISCARDED,elena.rodriguez41@hotmail.com,
+TRF-000026,2026-11-09,ES,B2C,TRK31361812,LOCAL_ES,WRONG_ADDRESS,Address label printed incorrectly missing apartment number,DISCARDED,david.martinez97@outlook.com,
+TRF-000027,2026-04-09,US,B2C,TRK42111036,DHL_US,DAMAGE,Liquid contents leaked during transit damaging other items,CLOSED,david.smith92@yahoo.com,4
+TRF-000028,2026-12-05,ES,B2B,TRK82498004,DHL_ES,LOST_PARCEL,Customer reports parcel not delivered and tracking shows no updates,OPEN,maria.lopez30@hotmail.com,
+TRF-000029,2026-01-07,ES,B2C,TRK65682626,MRW,DELAYED_DELIVERY,Shipment delayed at customs clearance expected delay 2 days,CLOSED,mike.davis60@hotmail.com,1
+TRF-000030,2026-06-10,US,B2C,TRK88393811,FEDEX,RETURN_REQUEST,Customer wants to return item received in wrong size,CLOSED,james.wilson62@gmail.com,2
+TRF-000031,2026-05-14,US,B2C,TRK82238741,FEDEX,RETURN_REQUEST,Customer wants to exchange for different color variant,CLOSED,james.johnson63@outlook.com,5
+TRF-000032,2026-10-18,US,B2B,TRK62191530,UPS,DELAYED_DELIVERY,Customer complaining about delivery being 3 days late,OPEN,laura.lopez60@outlook.com,
+TRF-000033,2026-03-28,US,B2C,TRK89442503,FEDEX,DELAYED_DELIVERY,"Operational delay at hub, rescheduled for next day delivery",CLOSED,ana.smith83@hotmail.com,4
+TRF-000034,2026-06-11,ES,B2C,TRK16749089,SEUR,DELAYED_DELIVERY,Customer complaining about delivery being 3 days late,CLOSED,laura.brown28@hotmail.com,4
+TRF-000035,2026-01-12,US,B2B,TRK66581473,FEDEX,DAMAGE,Liquid contents leaked during transit damaging other items,CLOSED,carlos.torres3@company.es,4
+TRF-000036,2026-10-05,US,B2B,TRK19209801,DHL_US,DELAYED_DELIVERY,Package was supposed to arrive yesterday but no update,CLOSED,ana.johnson26@gmail.com,2
+TRF-000037,2026-06-06,ES,B2B,TRK73560289,SEUR,DAMAGE,Box arrived crushed with visible damage to contents,CLOSED,james.johnson60@yahoo.com,3
+TRF-000038,2026-11-13,ES,B2C,TRK51746937,SEUR,LOST_PARCEL,Customer reports parcel not delivered and tracking shows no updates,CLOSED,james.garcia40@company.es,3
+TRF-000039,2026-11-20,ES,B2B,TRK20200074,SEUR,DELAYED_DELIVERY,"Operational delay at hub, rescheduled for next day delivery",CLOSED,john.smith90@yahoo.com,3
+TRF-000040,2026-02-17,US,B2C,TRK15512205,DHL_US,DELAYED_DELIVERY,Customer complaining about delivery being 3 days late,CLOSED,elena.wilson85@yahoo.com,3
+TRF-000041,2026-12-05,ES,B2C,TRK66379329,MRW,DELAYED_DELIVERY,Shipment delayed at customs clearance expected delay 2 days,CLOSED,carlos.wilson47@hotmail.com,1
+TRF-000042,2026-07-27,US,B2C,TRK80027662,UPS,DELAYED_DELIVERY,Customer complaining about delivery being 3 days late,OPEN,james.davis62@hotmail.com,
+TRF-000043,2026-10-20,US,B2C,TRK42949803,FEDEX,DELAYED_DELIVERY,Package was supposed to arrive yesterday but no update,DISCARDED,sarah.torres32@hotmail.com,
+TRF-000044,2026-06-26,US,B2C,TRK13852048,FEDEX,WRONG_ADDRESS,Address label printed incorrectly missing apartment number,DISCARDED,mike.lopez63@outlook.com,
+TRF-000045,2026-04-03,ES,B2B,TRK47535126,DHL_ES,RETURN_REQUEST,Customer wants to exchange for different color variant,DISCARDED,sarah.davis2@company.es,
+TRF-000046,2026-08-26,ES,B2B,TRK75575808,LOCAL_ES,WRONG_ADDRESS,Package delivered to wrong street name similar spelling,OPEN,john.torres83@hotmail.com,
+TRF-000047,2026-06-16,ES,B2C,TRK49491631,MRW,LOST_PARCEL,Package marked as delivered but customer never received it,CLOSED,laura.johnson40@company.es,3
+TRF-000048,2026-05-08,US,B2B,TRK83871890,FEDEX,DELAYED_DELIVERY,Customer complaining about delivery being 3 days late,CLOSED,mike.torres35@yahoo.com,1
+TRF-000049,2026-04-07,US,B2C,TRK35848226,DHL_US,RETURN_REQUEST,Customer no longer needs the item wants to return,CLOSED,carlos.davis98@outlook.com,1
+TRF-000050,2026-05-08,US,B2C,TRK89133014,FEDEX,DELAYED_DELIVERY,"Operational delay at hub, rescheduled for next day delivery",CLOSED,james.martinez13@outlook.com,4
+TRF-000051,2026-01-18,ES,B2C,TRK50569669,SEUR,LOST_PARCEL,Customer reports parcel not delivered and tracking shows no updates,OPEN,elena.lopez36@gmail.com,
+TRF-000052,2026-08-16,ES,B2C,TRK95613415,SEUR,DELAYED_DELIVERY,Shipment delayed at customs clearance expected delay 2 days,CLOSED,carlos.garcia74@yahoo.com,5
+TRF-000053,2026-07-16,ES,B2B,TRK34744872,DHL_ES,DELAYED_DELIVERY,Package was supposed to arrive yesterday but no update,CLOSED,sarah.torres15@gmail.com,5
+TRF-000054,2026-02-18,ES,B2C,TRK30364454,MRW,WRONG_ADDRESS,Parcel left at neighbors address not at customer door,OPEN,james.martinez11@outlook.com,
+TRF-000055,2026-07-10,ES,B2B,TRK80138498,SEUR,DELAYED_DELIVERY,Shipment delayed at customs clearance expected delay 2 days,CLOSED,david.torres39@company.es,5
+TRF-000056,2026-03-08,US,B2B,TRK23318904,DHL_US,WRONG_ADDRESS,Parcel left at neighbors address not at customer door,OPEN,john.martinez85@gmail.com,
+TRF-000057,2026-08-10,ES,B2B,TRK31009452,MRW,DELAYED_DELIVERY,Package was supposed to arrive yesterday but no update,CLOSED,laura.torres89@company.es,3
+TRF-000058,2026-05-26,US,B2B,TRK48668783,UPS,LOST_PARCEL,Tracking number shows delivered but recipient claims otherwise,CLOSED,david.smith88@outlook.com,4
+TRF-000059,2026-02-02,ES,B2B,TRK25405014,LOCAL_ES,LOST_PARCEL,Delivery driver confirmed drop-off but package missing,CLOSED,john.lopez35@outlook.com,4
+TRF-000060,2026-12-10,US,B2C,TRK89865458,FEDEX,DELAYED_DELIVERY,"Operational delay at hub, rescheduled for next day delivery",CLOSED,sarah.torres16@hotmail.com,3
+TRF-000061,2026-01-14,US,B2C,TRK77172238,FEDEX,DELAYED_DELIVERY,"Operational delay at hub, rescheduled for next day delivery",OPEN,david.torres11@company.es,
+TRF-000062,2026-11-27,ES,B2C,TRK13471527,DHL_ES,RETURN_REQUEST,Customer wants to return item received in wrong size,OPEN,john.rodriguez76@gmail.com,
+TRF-000063,2026-10-14,ES,B2C,TRK33513701,MRW,LOST_PARCEL,"Parcel lost in transit, no update in 7 days",CLOSED,elena.torres36@outlook.com,4
+TRF-000064,2026-03-11,US,B2C,TRK73083727,UPS,WRONG_ADDRESS,Delivery photo shows different entrance than customers building,CLOSED,laura.brown42@gmail.com,4
+TRF-000065,2026-02-11,US,B2C,TRK76500726,DHL_US,DELAYED_DELIVERY,Customer complaining about delivery being 3 days late,OPEN,laura.davis5@hotmail.com,
+TRF-000066,2026-08-14,ES,B2B,TRK25558733,DHL_ES,RETURN_REQUEST,Return requested because product does not match description,OPEN,elena.garcia85@company.es,
+TRF-000067,2026-01-07,US,B2C,TRK79583757,UPS,DELAYED_DELIVERY,Customer complaining about delivery being 3 days late,OPEN,james.torres81@hotmail.com,
+TRF-000068,2026-11-20,US,B2B,TRK27584297,DHL_US,LOST_PARCEL,Tracking number shows delivered but recipient claims otherwise,OPEN,david.torres16@gmail.com,
+TRF-000069,2026-04-27,ES,B2B,TRK51708177,SEUR,DAMAGE,Corner of package smashed inner product likely compromised,OPEN,ana.davis53@gmail.com,
+TRF-000070,2026-07-27,ES,B2C,TRK25766039,LOCAL_ES,WRONG_ADDRESS,Parcel left at neighbors address not at customer door,DISCARDED,david.martinez66@yahoo.com,
+TRF-000071,2026-10-17,US,B2B,TRK42713008,FEDEX,DAMAGE,Fragile item arrived broken customer very upset,CLOSED,elena.lopez50@outlook.com,4
+TRF-000072,2026-05-24,US,B2C,TRK47077298,UPS,WRONG_ADDRESS,Address label printed incorrectly missing apartment number,DISCARDED,mike.davis35@gmail.com,
+TRF-000073,2026-06-11,US,B2C,TRK87835998,DHL_US,RETURN_REQUEST,Return requested because product does not match description,OPEN,maria.torres69@hotmail.com,
+TRF-000074,2026-07-02,ES,B2C,TRK53188224,LOCAL_ES,DELAYED_DELIVERY,Delivery delayed due to weather conditions in sorting facility,CLOSED,john.rodriguez50@outlook.com,1
+TRF-000075,2026-03-17,US,B2C,TRK73481797,DHL_US,RETURN_REQUEST,Return requested because product does not match description,CLOSED,laura.lopez64@gmail.com,2
+TRF-000076,2026-07-28,ES,B2B,TRK69096899,MRW,RETURN_REQUEST,Customer wants to return item received in wrong size,CLOSED,elena.torres2@outlook.com,5
+TRF-000077,2026-11-03,ES,B2C,TRK73013961,MRW,WRONG_ADDRESS,Delivery photo shows different entrance than customers building,CLOSED,mike.rodriguez89@hotmail.com,2
+TRF-000078,2026-10-03,US,B2B,TRK81621574,DHL_US,DELAYED_DELIVERY,Shipment delayed at customs clearance expected delay 2 days,CLOSED,mike.torres70@gmail.com,2
+TRF-000079,2026-08-06,US,B2C,TRK48571356,DHL_US,DELAYED_DELIVERY,Delivery delayed due to weather conditions in sorting facility,DISCARDED,carlos.wilson13@gmail.com,
+TRF-000080,2026-07-05,US,B2B,TRK16172803,UPS,RETURN_REQUEST,Customer no longer needs the item wants to return,CLOSED,ana.martinez46@yahoo.com,3
+TRF-000081,2026-10-28,US,B2C,TRK65304649,DHL_US,DAMAGE,Corner of package smashed inner product likely compromised,CLOSED,maria.lopez23@gmail.com,4
+TRF-000082,2026-11-09,US,B2C,TRK42323627,DHL_US,LOST_PARCEL,"Parcel lost in transit, no update in 7 days",CLOSED,james.lopez30@hotmail.com,4
+TRF-000083,2026-03-03,US,B2C,TRK99501846,FEDEX,WRONG_ADDRESS,Driver delivered package to wrong building number,OPEN,david.martinez87@company.es,
+TRF-000084,2026-04-13,ES,B2C,TRK88862539,DHL_ES,RETURN_REQUEST,Customer no longer needs the item wants to return,CLOSED,laura.martinez59@yahoo.com,4
+TRF-000085,2026-12-10,ES,B2B,TRK41837210,MRW,LOST_PARCEL,"Parcel lost in transit, no update in 7 days",OPEN,james.brown74@yahoo.com,
+TRF-000086,2026-05-25,ES,B2B,TRK46840133,LOCAL_ES,WRONG_ADDRESS,Driver delivered package to wrong building number,CLOSED,james.garcia78@hotmail.com,3
+TRF-000087,2026-11-04,US,B2B,TRK57287718,DHL_US,RETURN_REQUEST,Requesting return label for damaged product received,DISCARDED,john.rodriguez33@outlook.com,
+TRF-000088,2026-02-10,ES,B2C,TRK69166287,DHL_ES,LOST_PARCEL,Customer reports parcel not delivered and tracking shows no updates,CLOSED,james.brown94@outlook.com,3
+TRF-000089,2026-09-09,ES,B2B,TRK33574011,LOCAL_ES,DELAYED_DELIVERY,Delivery delayed due to weather conditions in sorting facility,CLOSED,maria.davis47@company.es,3
+TRF-000090,2026-03-25,ES,B2B,TRK74672520,DHL_ES,DELAYED_DELIVERY,Customer complaining about delivery being 3 days late,DISCARDED,mike.smith60@gmail.com,
+TRF-000091,2026-05-18,US,B2B,TRK63339667,DHL_US,DELAYED_DELIVERY,"Operational delay at hub, rescheduled for next day delivery",DISCARDED,mike.smith51@gmail.com,
+TRF-000092,2026-02-22,US,B2B,TRK59470729,FEDEX,DELAYED_DELIVERY,Customer complaining about delivery being 3 days late,CLOSED,james.wilson82@yahoo.com,2
+TRF-000093,2026-11-03,ES,B2C,TRK13358751,LOCAL_ES,LOST_PARCEL,Delivery driver confirmed drop-off but package missing,DISCARDED,elena.brown79@outlook.com,
+TRF-000094,2026-05-16,ES,B2B,TRK97139443,DHL_ES,DELAYED_DELIVERY,Shipment delayed at customs clearance expected delay 2 days,CLOSED,carlos.lopez6@gmail.com,3
+TRF-000095,2026-11-24,US,B2C,TRK41514326,UPS,RETURN_REQUEST,Customer wants to exchange for different color variant,OPEN,maria.wilson59@yahoo.com,
+TRF-000096,2026-11-15,US,B2C,,UPS,DELAYED_DELIVERY,Package missing tracking information cannot locate,OPEN,test.user@gmail.com,
+TRF-000097,2026-11-16,US,B2C,TRK12345678,MRW,LOST_PARCEL,Carrier does not operate in my country region,OPEN,invalid.carrier@test.com,
+TRF-000098,2026-11-17,ES,B2B,TRK87654321,SEUR,INVALID_CATEGORY,Customer filed unknown issue type,OPEN,bad.category@test.com,
+TRF-000099,2026-11-18,ES,B2C,TRK11223344,DHL_ES,RETURN_REQUEST,Customer wants to return but email is invalid,OPEN,no-at-symbol,
+TRF-000100,2026-11-19,US,B2B,TRK55667788,FEDEX,DAMAGE,Product damaged closed without satisfaction survey,CLOSED,no.score@test.com,
