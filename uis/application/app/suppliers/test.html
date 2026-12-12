@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Supplier API Connection Test</title>
+  <style>
+    body { font-family: Arial; padding: 20px; background: #f5f5f5; }
+    .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .status { padding: 10px; margin: 10px 0; border-radius: 4px; font-weight: bold; }
+    .success { background: #d4edda; color: #155724; }
+    .error { background: #f8d7da; color: #721c24; }
+    .info { background: #d1ecf1; color: #0c5460; }
+    code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: monospace; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔍 Connection Test</h1>
+    
+    <h3>Your Browser Info</h3>
+    <div class="status info">
+      <strong>Current URL Host:</strong> <code id="host"></code>
+    </div>
+    
+    <h3>Testing Connection to API</h3>
+    <div id="result"></div>
+    
+    <h3>Direct Links</h3>
+    <ul>
+      <li><strong>UI:</strong> <a id="ui-link" target="_blank">Click here to open Supplier Dashboard</a></li>
+      <li><strong>API:</strong> <a id="api-link" target="_blank">Click here to test API endpoint</a></li>
+      <li><strong>API Docs:</strong> <a id="docs-link" target="_blank">Click here to see interactive API docs</a></li>
+    </ul>
+  </div>
+
+  <script>
+    const hostname = window.location.hostname;
+    const protocol = window.location.protocol;
+    const apiUrl = `${protocol}//${hostname}:8000/api/suppliers`;
+    const uiUrl = `${protocol}//${hostname}:3000/`;
+    const docsUrl = `${protocol}//${hostname}:8000/docs`;
+    
+    document.getElementById('host').textContent = hostname;
+    document.getElementById('ui-link').href = uiUrl;
+    document.getElementById('api-link').href = apiUrl;
+    document.getElementById('docs-link').href = docsUrl;
+    
+    const resultDiv = document.getElementById('result');
+    
+    async function testConnection() {
+      try {
+        resultDiv.innerHTML = '<div class="status info">Testing connection...</div>';
+        
+        const response = await fetch(apiUrl);
+        const data = await response.json();
+        
+        if (response.ok) {
+          resultDiv.innerHTML = `
+            <div class="status success">
+              ✅ Connection Successful!<br>
+              Found ${data.length || 0} suppliers in database
+            </div>
+            <p>API is responding correctly. The dashboard should load suppliers automatically when you open it.</p>
+          `;
+        } else {
+          resultDiv.innerHTML = `<div class="status error">❌ API returned error: ${response.status}</div>`;
+        }
+      } catch (error) {
+        resultDiv.innerHTML = `
+          <div class="status error">
+            ❌ Connection Failed<br>
+            Error: ${error.message}
+          </div>
+          <p><strong>Troubleshooting:</strong></p>
+          <ul>
+            <li>Make sure the API is running on port 8000</li>
+            <li>Check if your Codespace has the port exposed</li>
+            <li>Try refreshing this page</li>
+            <li>Check browser console (F12) for detailed errors</li>
+          </ul>
+        `;
+      }
+    }
+    
+    // Test on page load
+    window.addEventListener('load', testConnection);
+  </script>
+</body>
+</html>

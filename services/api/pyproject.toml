@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trackflow-supplier-api"
+version = "1.0.0"
+description = "TrackFlow supplier directory API and database seeder"
+requires-python = ">=3.9"
+dynamic = ["dependencies"]
+
+[project.scripts]
+seed = "seed:seed_database"
+
+[tool.setuptools]
+py-modules = ["main", "models", "database", "seed"]
+packages = ["routes"]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
