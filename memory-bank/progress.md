@@ -8,7 +8,8 @@
 - The public website can simulate inquiry submission; this is not a production
   integration.
 - The talent tracker uses a local demo store without production authentication.
-- No centralized TrackFlow backend is confirmed as implemented.
+- A local supplier-management API is present; centralized production logistics
+  integrations are not confirmed.
 - The memory bank summarizes business context, technical direction, project
   rules, and current status; update it as those change.
 
@@ -19,6 +20,10 @@
   scoring can select an ineligible carrier and is not production policy.
 - Talent-pipeline demo under `uis/talent-pipeline-tracker/`
 - Shared package metadata under `packages/shared/`
+- Supplier API under `services/api/` and supplier page under
+  `uis/application/app/suppliers/`; the root uv workspace and API project make
+  `uv run seed` available from the repository root, `services/`, and
+  `services/api/`, without replacing existing supplier records.
 - Repository-wide folder guidance and company briefings
 - A reusable pre-commit verification skill under `.agents/skills/`
 

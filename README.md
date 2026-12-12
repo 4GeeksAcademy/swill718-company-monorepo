@@ -39,6 +39,20 @@ npx --prefix uis/website vite uis/website --host 0.0.0.0 --port 3000 --strictPor
 
 The Vite server binds to `0.0.0.0` for Codespaces port forwarding. Open port 3000 in the Ports panel; see [`uis/website/README.md`](./uis/website/README.md) for browser tests and deployment notes.
 
+### Seed the supplier database
+
+With [uv](https://docs.astral.sh/uv/) installed, run from the repository root:
+
+```sh
+uv run seed
+```
+
+The root uv workspace installs the existing API package and its `seed` command.
+The same command works from `services/` and `services/api/`. It loads the initial
+supplier records into `services/api/data/suppliers.json` only if the database is
+empty; existing records are preserved. Application files stay in their current
+locations. See [`services/api/README.md`](./services/api/README.md) for details.
+
 ---
 
 ## How to think about this monorepo
@@ -67,7 +81,8 @@ You are building **one company** across many milestones and projects. Each top-l
 > [`breifing.md`](./breifing.md), and repository-wide agent instructions are in
 > [`AGENTS.md`](./AGENTS.md). The architecture proposal describes future
 > direction, not implemented services. Shared package metadata exists in
-> `packages/shared/package.json`, but no workspace runner is configured at root.
+> `packages/shared/package.json`. A root uv workspace exposes the supplier API's
+> seed command; no Node.js workspace runner is configured at root.
 
 ---
 
