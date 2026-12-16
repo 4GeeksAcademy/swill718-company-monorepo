@@ -79,6 +79,43 @@ Each supplier record contains:
 
 ## Getting Started
 
+### Authentication and protected routes
+
+Supplier (`/api/suppliers/*`), incident (`/api/incidents/*`), user, and profile
+endpoints require an `Authorization: Bearer <token>` header. The root and
+`/health` endpoints and `POST /auth/login` are public. Tokens are signed with
+HS256, identify the TinyDB user document id in the `sub` claim, and expire
+after `JWT_ACCESS_TOKEN_EXPIRE_MINUTES` (30 minutes by default).
+
+Set a long, random `JWT_SECRET_KEY` through the deployment environment or a
+secret manager before serving authenticated requests. The API intentionally
+does not ship with a default signing key. Store users and profiles in the
+separate TinyDB file `services/api/data/auth.json`, not in the supplier
+database. User documents contain only `email` and an Argon2 `hashed_password`;
+display names and contact data live in Profile documents, linked using
+`user_uuid` (the TinyDB user id). Password hashes are never returned by the
+HTTP API.
+
+User-management (`/users`) and profile (`/profiles`) CRUD routes are protected,
+so an initial user must be provisioned before login; there is no unauthenticated
+registration route. For local bootstrap, from `services/api/` run
+`JWT_SECRET_KEY='<long-random-secret>' uv run python -c 'from getpass import getpass; from auth_security import hash_password; from database import create_user; create_user(input("Email: "), hash_password(getpass("Password: ")))'`.
+The password is prompted without echoing or placing it in shell history; do not
+commit the generated database or secret.
+Login uses OAuth2 password form fields, with the email supplied as `username`:
+
+```bash
+curl -X POST http://localhost:8000/auth/login \
+  -H 'Content-Type: application/x-www-form-urlencoded' \
+  -d 'username=operator@example.com&password=your-password'
+```
+
+Use the returned `access_token` in the Bearer header for protected requests.
+Create users with `POST /users` and JSON `{ "email": "...", "password": "..." }`;
+create/update/read/delete a user's separate profile at `/profiles/{user_id}`.
+All user and profile routes require a valid token, as do all supplier and
+incident routes.
+
 ### 1. Install Dependencies
 
 With [uv](https://docs.astral.sh/uv/) installed, run from the repository root:

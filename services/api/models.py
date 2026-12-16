@@ -2,7 +2,7 @@
 
 from datetime import datetime
 from typing import List, Optional
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 VALID_CATEGORIES = [
@@ -176,3 +176,54 @@ class Supplier(SupplierBase):
         """Pydantic config."""
 
         from_attributes = True
+
+
+class UserCreate(BaseModel):
+    """Credentials accepted when creating a user."""
+
+    email: EmailStr
+    password: str = Field(..., min_length=8, max_length=128)
+
+
+class UserUpdate(BaseModel):
+    """Credential changes accepted for an existing user."""
+
+    email: Optional[EmailStr] = None
+    password: Optional[str] = Field(default=None, min_length=8, max_length=128)
+
+
+class UserPublic(BaseModel):
+    """Public credential record; password hashes are never serialized."""
+
+    id: str
+    email: str
+
+
+class ProfileCreate(BaseModel):
+    """Profile details stored separately from credentials."""
+
+    display_name: str = Field(..., min_length=1, max_length=120)
+    phone: Optional[str] = Field(default=None, max_length=40)
+    address: Optional[str] = Field(default=None, max_length=250)
+
+
+class ProfileUpdate(BaseModel):
+    """Partial profile update."""
+
+    display_name: Optional[str] = Field(default=None, min_length=1, max_length=120)
+    phone: Optional[str] = Field(default=None, max_length=40)
+    address: Optional[str] = Field(default=None, max_length=250)
+
+
+class ProfilePublic(ProfileCreate):
+    """Profile response including its TinyDB user reference."""
+
+    id: str
+    user_uuid: str
+
+
+class Token(BaseModel):
+    """OAuth2 bearer-token response."""
+
+    access_token: str
+    token_type: str = "bearer"

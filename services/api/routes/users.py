@@ -1,0 +1,59 @@
+"""Credential-only user management endpoints."""
+
+from fastapi import APIRouter, Depends, HTTPException, status
+
+from auth_security import get_current_user, hash_password
+from database import create_user, delete_user, get_user_by_id, list_users, update_user
+from models import UserCreate, UserPublic, UserUpdate
+
+router = APIRouter(prefix="/users", tags=["users"], dependencies=[Depends(get_current_user)])
+
+
+def _public(user: dict) -> UserPublic:
+    return UserPublic(id=user["id"], email=user["email"])
+
+
+@router.post("", response_model=UserPublic, status_code=status.HTTP_201_CREATED)
+def create_user_route(user_data: UserCreate) -> UserPublic:
+    try:
+        user = create_user(user_data.email.strip(), hash_password(user_data.password))
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return _public(user)
+
+
+@router.get("", response_model=list[UserPublic])
+def list_users_route() -> list[UserPublic]:
+    return [_public(user) for user in list_users()]
+
+
+@router.get("/{user_id}", response_model=UserPublic)
+def get_user_route(user_id: str) -> UserPublic:
+    user = get_user_by_id(user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    return _public(user)
+
+
+@router.patch("/{user_id}", response_model=UserPublic)
+def update_user_route(user_id: str, update_data: UserUpdate) -> UserPublic:
+    payload = update_data.model_dump(exclude_unset=True, exclude_none=True)
+    if not payload:
+        raise HTTPException(status_code=400, detail="No fields to update")
+    if "email" in payload and payload["email"] is not None:
+        payload["email"] = payload["email"].strip()
+    if "password" in payload and payload["password"] is not None:
+        payload["hashed_password"] = hash_password(payload.pop("password"))
+    try:
+        user = update_user(user_id, payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    return _public(user)
+
+
+@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_user_route(user_id: str) -> None:
+    if not delete_user(user_id):
+        raise HTTPException(status_code=404, detail="User not found")
