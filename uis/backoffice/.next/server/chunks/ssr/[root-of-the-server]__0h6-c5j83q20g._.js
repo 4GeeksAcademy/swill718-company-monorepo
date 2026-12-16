@@ -1,0 +1,3 @@
+module.exports=[18622,(a,b,c)=>{b.exports=a.x("next/dist/compiled/next-server/app-page-turbo.runtime.prod.js",()=>require("next/dist/compiled/next-server/app-page-turbo.runtime.prod.js"))},72756,a=>{"use strict";var b=a.i(36445);a.s(["default",0,function({children:a}){return(0,b.jsx)("html",{lang:"en",children:(0,b.jsx)("body",{children:a})})},"metadata",0,{title:"TrackFlow Backoffice",description:"Internal operations workspace for TrackFlow."}])},86821,function(a){a.n(a.i(72756))},87785,(a,b,c)=>{"use strict";b.exports=a.r(18622)},36445,(a,b,c)=>{"use strict";b.exports=a.r(87785).vendored["react-rsc"].ReactJsxRuntime}];
+
+//# sourceMappingURL=%5Broot-of-the-server%5D__0h6-c5j83q20g._.js.map

@@ -6,11 +6,16 @@ from contextlib import asynccontextmanager
 import sys
 from pathlib import Path
 
-# Add current directory to path
-sys.path.insert(0, str(Path(__file__).parent))
+# Add API and repository roots to the import path. Domain rules are shared
+# across the API and CLI consumers in the repository-level shared package.
+API_ROOT = Path(__file__).resolve().parent
+REPOSITORY_ROOT = API_ROOT.parents[1]
+sys.path.insert(0, str(REPOSITORY_ROOT))
+sys.path.insert(0, str(API_ROOT))
 
 from seed import seed_database
 from routes.suppliers import router as suppliers_router
+from routes.incidents import router as incidents_router
 
 # Lifespan context manager for startup/shutdown events
 @asynccontextmanager
@@ -41,6 +46,7 @@ app.add_middleware(
 
 # Include routes
 app.include_router(suppliers_router)
+app.include_router(incidents_router)
 
 
 @app.get("/", tags=["health"])
