@@ -30,6 +30,7 @@ services/api/
 ├── routes/
 │   ├── __init__.py
 │   └── suppliers.py       # Supplier directory endpoints
+│   └── incidents.py       # Incident CSV analysis and metrics export
 ├── requirements.txt       # Python dependencies
 ├── pyproject.toml         # uv project and seed command
 ├── uv.lock                # Resolved dependencies for uv
@@ -138,6 +139,30 @@ The API will:
 - **API Root**: http://localhost:8000/
 
 ## API Endpoints
+
+### Analyze an incident CSV
+
+`POST /api/incidents/analyze` accepts a multipart CSV upload (up to 10 MB) with
+the required incident columns and returns aggregate validation metrics. It does
+not return source rows or customer email addresses.
+
+```bash
+curl -F 'file=@incidents-trackflow.csv' http://localhost:8000/api/incidents/analyze
+```
+
+### Export incident analysis metrics
+
+`POST /api/incidents/analyze/export` accepts the same upload and returns a
+`text/csv` attachment containing only metric/value rows.
+
+```bash
+curl -F 'file=@incidents-trackflow.csv' \
+  http://localhost:8000/api/incidents/analyze/export \
+  --output incident_analysis.csv
+```
+
+Both endpoints use the shared validation and report logic in
+`shared/incident_validation.py`.
 
 ### List All Suppliers
 
