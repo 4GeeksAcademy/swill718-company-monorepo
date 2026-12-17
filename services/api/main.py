@@ -1,6 +1,6 @@
 """FastAPI application for the Supplier Management API."""
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 import sys
@@ -16,6 +16,10 @@ sys.path.insert(0, str(API_ROOT))
 from seed import seed_database
 from routes.suppliers import router as suppliers_router
 from routes.incidents import router as incidents_router
+from routes.auth import router as auth_router
+from routes.users import router as users_router
+from routes.profiles import router as profiles_router
+from auth_security import get_current_user
 
 # Lifespan context manager for startup/shutdown events
 @asynccontextmanager
@@ -45,8 +49,11 @@ app.add_middleware(
 )
 
 # Include routes
-app.include_router(suppliers_router)
-app.include_router(incidents_router)
+app.include_router(suppliers_router, dependencies=[Depends(get_current_user)])
+app.include_router(incidents_router, dependencies=[Depends(get_current_user)])
+app.include_router(auth_router)
+app.include_router(users_router)
+app.include_router(profiles_router)
 
 
 @app.get("/", tags=["health"])

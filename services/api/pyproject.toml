@@ -13,7 +13,7 @@ dynamic = ["dependencies"]
 seed = "seed:seed_database"
 
 [tool.setuptools]
-py-modules = ["main", "models", "database", "seed"]
+py-modules = ["main", "models", "database", "seed", "auth_security"]
 packages = ["routes"]
 
 [tool.setuptools.dynamic]

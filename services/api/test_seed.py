@@ -27,11 +27,18 @@ class SeedCommandTest(unittest.TestCase):
                 "models.py",
                 "database.py",
                 "seed.py",
+                "auth_security.py",
             ):
                 shutil.copy2(source / filename, project / filename)
             (project / "routes").mkdir()
-            for filename in ("__init__.py", "suppliers.py"):
-                shutil.copy2(source / "routes" / filename, project / "routes" / filename)
+            for route_file in (source / "routes").glob("*.py"):
+                shutil.copy2(route_file, project / "routes" / route_file.name)
+            shared_package = workspace / "shared"
+            shared_package.mkdir()
+            for filename in ("__init__.py", "incident_validation.py"):
+                source_file = source.parents[1] / "shared" / filename
+                if source_file.exists():
+                    shutil.copy2(source_file, shared_package / filename)
 
             environment = {
                 **os.environ,
