@@ -7,7 +7,9 @@
 - Company context and the overall architecture proposal are present.
 - The public website can simulate inquiry submission; this is not a production
   integration.
-- The talent tracker uses a local demo store without production authentication.
+- The talent tracker and backoffice Next.js applications have login, registration,
+  profile management, localStorage bearer-token handling, and client-side session
+  guards. The legacy supplier directory also uses the API account/session contract.
 - A local supplier-management API is present; centralized production logistics
   integrations are not confirmed.
 - The memory bank summarizes business context, technical direction, project
@@ -26,6 +28,8 @@
   `services/api/`, without replacing existing supplier records.
 - Repository-wide folder guidance and company briefings
 - A reusable pre-commit verification skill under `.agents/skills/`
+- AUTH-02 frontend flows across the Next.js talent tracker and backoffice, plus
+  the legacy supplier directory; the public website remains unauthenticated.
 
 ## Known gaps
 

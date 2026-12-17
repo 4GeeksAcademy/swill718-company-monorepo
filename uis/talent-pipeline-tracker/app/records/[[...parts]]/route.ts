@@ -4,6 +4,7 @@ import { parseProfileUrl } from "@/services/profile-url";
 import { stages, statuses, type CandidateInput } from "@/types/candidate";
 
 type Context = RouteContext<"/records/[[...parts]]">;
+const apiBaseUrl = process.env.TRACKFLOW_API_URL ?? "http://127.0.0.1:8000";
 
 class RequestError extends Error {
   constructor(message: string, readonly status = 400) { super(message); }
@@ -136,6 +137,18 @@ async function dispatch(request: Request, context: Context) {
 }
 
 async function handle(request: Request, context: Context) {
+  const authorization = request.headers.get("authorization");
+  if (!authorization?.startsWith("Bearer ")) {
+    return Response.json({ error: "Authentication required." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+  }
+  try {
+    const session = await fetch(`${apiBaseUrl}/auth/me`, { headers: { Authorization: authorization }, cache: "no-store" });
+    if (!session.ok) {
+      return Response.json({ error: "Authentication required." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+    }
+  } catch {
+    return Response.json({ error: "Authentication service is unavailable." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
   const response = await dispatch(request, context);
   response.headers.set("Cache-Control", "no-store");
   return response;

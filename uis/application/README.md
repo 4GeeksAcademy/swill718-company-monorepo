@@ -66,6 +66,12 @@ inline action handlers can resolve their functions as well as the current
 direct click listeners. The script URL is versioned to avoid reusing the
 previous cached module. After updating an already-open dashboard, reload it.
 
+The dashboard requires an API account. Use **Create an account** on the sign-in
+panel or sign in with an existing account; the access token is stored in
+localStorage and attached to supplier and profile API requests. The local proxy
+forwards `/auth/` and `/profiles/` to FastAPI, so use the HTTP dashboard served
+by `proxy_server.py` rather than opening the HTML file directly.
+
 ### Action regression checks
 
 From the repository root, reuse the website's installed Playwright tooling:

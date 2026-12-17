@@ -15,6 +15,8 @@ function getAPIUrl() {
 }
 
 const API_URL = getAPIUrl();
+const AUTH_URL = `${window.location.origin}/auth`;
+const TOKEN_KEY = 'trackflow_access_token';
 
 const CATEGORIES = [
   'carrier_last_mile',
@@ -40,13 +42,173 @@ const CATEGORY_LABELS = {
 
 let suppliers = [];
 let currentEditId = null;
+let appInitialized = false;
 
 // Initialize on DOM ready
 document.addEventListener('DOMContentLoaded', () => {
-  initializeApp();
+  initializeAuth();
 });
 
+function authHeaders(headers = {}) {
+  const token = localStorage.getItem(TOKEN_KEY);
+  return token ? { ...headers, Authorization: `Bearer ${token}` } : headers;
+}
+
+async function authRequest(path, options = {}) {
+  const response = await fetch(`${AUTH_URL}${path}`, { ...options, headers: authHeaders(options.headers || {}) });
+  if (response.status === 401) {
+    localStorage.removeItem(TOKEN_KEY);
+    showLogin();
+    throw new Error('Your session expired. Please sign in again.');
+  }
+  return response;
+}
+
+async function protectedFetch(url, options = {}) {
+  const response = await fetch(url, { ...options, headers: authHeaders(options.headers || {}) });
+  if (response.status === 401) {
+    localStorage.removeItem(TOKEN_KEY);
+    showLogin();
+    throw new Error('Your session expired. Please sign in again.');
+  }
+  return response;
+}
+
+function showLogin() {
+  document.getElementById('auth-panel').style.display = 'block';
+  document.getElementById('profile-panel').style.display = 'none';
+  document.querySelector('.container').classList.add('protected');
+  document.getElementById('session-actions').style.display = 'none';
+  document.getElementById('add-supplier-btn').style.display = 'none';
+}
+
+function failAuth(error) {
+  document.getElementById('profile-message').textContent = error.message || 'Could not load profile.';
+  if (!localStorage.getItem(TOKEN_KEY)) showLogin();
+}
+
+async function initializeAuth() {
+  document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
+  document.getElementById('auth-switch').addEventListener('click', toggleAuthMode);
+  document.getElementById('logout-btn').addEventListener('click', () => { localStorage.removeItem(TOKEN_KEY); showLogin(); });
+  document.getElementById('profile-link').addEventListener('click', showProfile);
+  document.getElementById('profile-back').addEventListener('click', () => { document.getElementById('profile-panel').style.display = 'none'; document.querySelector('.container').classList.remove('protected'); });
+  document.getElementById('profile-form').addEventListener('submit', saveProfile);
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (!token) { showLogin(); return; }
+  try {
+    const response = await authRequest('/me');
+    if (!response.ok) throw new Error('Session validation failed.');
+    const account = await response.json();
+    document.getElementById('session-email').textContent = account.email;
+    document.getElementById('session-actions').style.display = 'flex';
+    document.getElementById('add-supplier-btn').style.display = '';
+    document.querySelector('.container').classList.remove('protected');
+    initializeApp();
+  } catch (error) {
+    if (localStorage.getItem(TOKEN_KEY)) showLogin();
+  }
+}
+
+let authMode = 'login';
+function toggleAuthMode() {
+  authMode = authMode === 'login' ? 'register' : 'login';
+  document.getElementById('auth-title').textContent = authMode === 'login' ? 'Sign in' : 'Create your account';
+  document.getElementById('auth-submit').textContent = authMode === 'login' ? 'Sign in' : 'Register';
+  document.getElementById('auth-switch-label').textContent = authMode === 'login' ? 'New here?' : 'Already registered?';
+  document.getElementById('auth-switch').textContent = authMode === 'login' ? 'Create an account' : 'Sign in';
+  document.getElementById('auth-password').autocomplete = authMode === 'login' ? 'current-password' : 'new-password';
+  document.getElementById('auth-error').textContent = '';
+}
+
+async function handleAuthSubmit(event) {
+  event.preventDefault();
+  const errorNode = document.getElementById('auth-error');
+  const email = document.getElementById('auth-email').value;
+  const password = document.getElementById('auth-password').value;
+  try {
+    if (authMode === 'register') {
+      const created = await fetch(`${window.location.origin}/auth/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+      if (!created.ok) throw new Error(await responseMessage(created));
+    }
+    const body = new URLSearchParams({ username: email, password });
+    const response = await fetch(`${window.location.origin}/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+    if (!response.ok) throw new Error(await responseMessage(response));
+    const result = await response.json();
+    localStorage.setItem(TOKEN_KEY, result.access_token);
+    await initializeAuthSession();
+    document.getElementById('auth-panel').style.display = 'none';
+  } catch (error) { errorNode.textContent = error.message || 'Authentication failed.'; }
+}
+
+async function responseMessage(response) {
+  const data = await response.json().catch(() => null);
+  return data?.detail || data?.error || `Request failed (${response.status}).`;
+}
+
+async function initializeAuthSession() {
+  const response = await authRequest('/me');
+  if (!response.ok) throw new Error(await responseMessage(response));
+  const account = await response.json();
+  document.getElementById('session-email').textContent = account.email;
+  document.getElementById('session-actions').style.display = 'flex';
+  document.getElementById('add-supplier-btn').style.display = '';
+  document.querySelector('.container').classList.remove('protected');
+  initializeApp();
+}
+
+async function showProfile() {
+  document.querySelector('.container').classList.add('protected');
+  document.getElementById('profile-panel').style.display = 'block';
+  document.getElementById('profile-message').textContent = '';
+  let response;
+  try { response = await authRequest('/me'); } catch (error) { failAuth(error); return; }
+  if (!response.ok) {
+    document.getElementById('profile-message').textContent = await responseMessage(response);
+    return;
+  }
+  const account = await response.json();
+  document.getElementById('profile-email').textContent = account.email;
+  let profileResponse;
+  try { profileResponse = await protectedFetch(`${window.location.origin}/profiles/${encodeURIComponent(account.id)}`); }
+  catch (error) { failAuth(error); return; }
+  if (profileResponse.ok) {
+    const profile = await profileResponse.json();
+    document.getElementById('profile-name').value = profile.display_name || '';
+    document.getElementById('profile-phone').value = profile.phone || '';
+    document.getElementById('profile-address').value = profile.address || '';
+  } else if (profileResponse.status === 404) {
+    document.getElementById('profile-name').value = '';
+    document.getElementById('profile-phone').value = '';
+    document.getElementById('profile-address').value = '';
+  } else {
+    document.getElementById('profile-message').textContent = await responseMessage(profileResponse);
+  }
+  document.getElementById('profile-panel').dataset.userId = account.id;
+}
+
+async function saveProfile(event) {
+  event.preventDefault();
+  const panel = document.getElementById('profile-panel');
+  const userId = panel.dataset.userId;
+  try {
+    const profileResponse = await protectedFetch(`${window.location.origin}/profiles/${encodeURIComponent(userId)}`);
+    if (!profileResponse.ok && profileResponse.status !== 404) {
+      document.getElementById('profile-message').textContent = await responseMessage(profileResponse);
+      return;
+    }
+    const exists = profileResponse.ok;
+    const response = await protectedFetch(`${window.location.origin}/profiles/${encodeURIComponent(userId)}`, {
+      method: exists ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ display_name: document.getElementById('profile-name').value, phone: document.getElementById('profile-phone').value, address: document.getElementById('profile-address').value })
+    });
+    document.getElementById('profile-message').textContent = response.ok ? 'Profile saved.' : await responseMessage(response);
+  } catch (error) { failAuth(error); }
+}
+
 function initializeApp() {
+  if (appInitialized) return;
+  appInitialized = true;
   setupEventListeners();
   setupCategoryCheckboxes();
   loadSuppliers();
@@ -98,7 +260,7 @@ async function loadSuppliers() {
     console.log('Hostname:', window.location.hostname);
     console.log('Protocol:', window.location.protocol);
     
-    const response = await fetch(API_URL);
+    const response = await protectedFetch(API_URL);
     console.log('Response status:', response.status);
     
     if (!response.ok) {
@@ -336,7 +498,7 @@ async function handleFormSubmit(e) {
     const url = currentEditId ? `${API_URL}/${currentEditId}` : API_URL;
     const method = currentEditId ? 'PATCH' : 'POST';
     
-    const response = await fetch(url, {
+    const response = await protectedFetch(url, {
       method: method,
       headers: {
         'Content-Type': 'application/json'
@@ -376,7 +538,7 @@ async function toggleSupplierStatus(id) {
   if (!confirm(`Are you sure you want to ${actionLabel} ${supplier.name}?`)) return;
   
   try {
-    const response = await fetch(`${API_URL}/${id}`, {
+    const response = await protectedFetch(`${API_URL}/${id}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json'
@@ -408,7 +570,7 @@ async function updateRate(id) {
   }
   
   try {
-    const response = await fetch(`${API_URL}/${id}`, {
+    const response = await protectedFetch(`${API_URL}/${id}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json'

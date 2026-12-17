@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Workspace } from "@/components/workspace";
+import { AuthShell } from "@/components/auth-shell";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,7 +13,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en">
       <body>
         <Suspense fallback={<main className="workspace" role="status">Loading the talent pipeline…</main>}>
-          <Workspace>{children}</Workspace>
+          <AuthShell>{children}</AuthShell>
         </Suspense>
       </body>
     </html>

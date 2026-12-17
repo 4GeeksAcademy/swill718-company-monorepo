@@ -8,7 +8,7 @@ import json
 import sys
 from pathlib import Path
 from urllib.request import urlopen, Request
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 
 class ProxyHandler(http.server.SimpleHTTPRequestHandler):
     """HTTP request handler with reverse proxy for API calls"""
@@ -19,7 +19,7 @@ class ProxyHandler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         """Handle GET requests"""
         # API requests: proxy to FastAPI backend
-        if self.path.startswith('/api/') or self.path.startswith('/health'):
+        if self.path.startswith(('/api/', '/auth/', '/profiles/', '/users/')) or self.path.startswith('/health'):
             return self.proxy_request()
         
         # All other requests: serve static files
@@ -27,19 +27,19 @@ class ProxyHandler(http.server.SimpleHTTPRequestHandler):
     
     def do_POST(self):
         """Handle POST requests"""
-        if self.path.startswith('/api/'):
+        if self.path.startswith(('/api/', '/auth/', '/profiles/', '/users/')):
             return self.proxy_request()
         return super().do_POST()
     
     def do_PATCH(self):
         """Handle PATCH requests"""
-        if self.path.startswith('/api/'):
+        if self.path.startswith(('/api/', '/auth/', '/profiles/', '/users/')):
             return self.proxy_request()
         return self.send_error(405)
     
     def do_DELETE(self):
         """Handle DELETE requests"""
-        if self.path.startswith('/api/'):
+        if self.path.startswith(('/api/', '/auth/', '/profiles/', '/users/')):
             return self.proxy_request()
         return self.send_error(405)
     
@@ -84,6 +84,17 @@ class ProxyHandler(http.server.SimpleHTTPRequestHandler):
                 'details': str(e)
             }).encode()
             self.wfile.write(error_response)
+
+        except HTTPError as e:
+            # Preserve API auth/validation statuses instead of turning them into proxy errors.
+            response_data = e.read()
+            self.send_response(e.code)
+            for header, value in e.headers.items():
+                if header.lower() not in ('content-encoding', 'content-length', 'connection'):
+                    self.send_header(header, value)
+            self.send_header('Content-Length', str(len(response_data)))
+            self.end_headers()
+            self.wfile.write(response_data)
             
         except Exception as e:
             # Other errors
