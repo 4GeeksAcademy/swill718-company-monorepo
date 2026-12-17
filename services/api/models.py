@@ -19,6 +19,13 @@ VALID_CATEGORIES = [
 VALID_STATUSES = ["active", "suspended"]
 VALID_COUNTRIES = ["USA", "Spain"]
 VALID_CURRENCIES = ["USD", "EUR"]
+VALID_USER_ROLES = ["admin", "manager", "user"]
+
+
+def _validate_bcrypt_password_length(value: Optional[str]) -> Optional[str]:
+    if value is not None and len(value.encode("utf-8")) > 72:
+        raise ValueError("password must be at most 72 UTF-8 bytes for bcrypt")
+    return value
 
 
 class SupplierBase(BaseModel):
@@ -184,12 +191,31 @@ class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(..., min_length=8, max_length=128)
 
+    @field_validator("password")
+    @classmethod
+    def validate_password_length(cls, value):
+        return _validate_bcrypt_password_length(value)
+
 
 class UserUpdate(BaseModel):
     """Credential changes accepted for an existing user."""
 
     email: Optional[EmailStr] = None
     password: Optional[str] = Field(default=None, min_length=8, max_length=128)
+    role: Optional[str] = None
+    is_active: Optional[bool] = None
+
+    @field_validator("password")
+    @classmethod
+    def validate_password_length(cls, value):
+        return _validate_bcrypt_password_length(value)
+
+    @field_validator("role")
+    @classmethod
+    def validate_role(cls, value):
+        if value is not None and value not in VALID_USER_ROLES:
+            raise ValueError(f"role must be one of {VALID_USER_ROLES}")
+        return value
 
 
 class UserPublic(BaseModel):
@@ -197,6 +223,8 @@ class UserPublic(BaseModel):
 
     id: str
     email: str
+    role: str = "user"
+    is_active: bool = True
 
 
 class ProfileCreate(BaseModel):

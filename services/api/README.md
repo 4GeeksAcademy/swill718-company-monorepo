@@ -82,8 +82,8 @@ Each supplier record contains:
 ### Authentication and protected routes
 
 Supplier (`/api/suppliers/*`), incident (`/api/incidents/*`), user, and profile
-endpoints require an `Authorization: Bearer <token>` header. The root and
-`/health` endpoints and `POST /auth/login` are public. Tokens are signed with
+endpoints require an `Authorization: Bearer <token>` header. The root,
+`/health`, registration endpoints, and `POST /auth/login` are public. Tokens are signed with
 HS256, identify the TinyDB user document id in the `sub` claim, and expire
 after `JWT_ACCESS_TOKEN_EXPIRE_MINUTES` (30 minutes by default).
 
@@ -91,17 +91,21 @@ Set a long, random `JWT_SECRET_KEY` through the deployment environment or a
 secret manager before serving authenticated requests. The API intentionally
 does not ship with a default signing key. Store users and profiles in the
 separate TinyDB file `services/api/data/auth.json`, not in the supplier
-database. User documents contain only `email` and an Argon2 `hashed_password`;
-display names and contact data live in Profile documents, linked using
-`user_uuid` (the TinyDB user id). Password hashes are never returned by the
-HTTP API.
+database. User documents contain `email`, a bcrypt `hashed_password`, a `role`
+(`admin`, `manager`, or `user`), and `is_active`. Older records without role or
+active-state fields are treated as active regular users. Display names and
+contact data live in Profile documents, linked using `user_uuid` (the TinyDB
+user id). Password hashes are never returned by the HTTP API.
 
-User-management (`/users`) and profile (`/profiles`) CRUD routes are protected,
-so an initial user must be provisioned before login; there is no unauthenticated
-registration route. For local bootstrap, from `services/api/` run
-`JWT_SECRET_KEY='<long-random-secret>' uv run python -c 'from getpass import getpass; from auth_security import hash_password; from database import create_user; create_user(input("Email: "), hash_password(getpass("Password: ")))'`.
-The password is prompted without echoing or placing it in shell history; do not
-commit the generated database or secret.
+Registration is public and creates active `user` accounts via either
+`POST /auth/register` or `POST /users`, with JSON
+`{ "email": "...", "password": "..." }`. Roles cannot be selected at
+registration. User-list/detail, profile, supplier, and incident routes require
+a bearer token. `GET /auth/me` returns the signed-in user's public account
+record. Users may only patch or delete their own user record; only an admin
+may change a role or active state (and the owner restriction still applies).
+Inactive users cannot log in, and any existing token is rejected once the
+account is inactive.
 Login uses OAuth2 password form fields, with the email supplied as `username`:
 
 ```bash
@@ -111,10 +115,9 @@ curl -X POST http://localhost:8000/auth/login \
 ```
 
 Use the returned `access_token` in the Bearer header for protected requests.
-Create users with `POST /users` and JSON `{ "email": "...", "password": "..." }`;
-create/update/read/delete a user's separate profile at `/profiles/{user_id}`.
-All user and profile routes require a valid token, as do all supplier and
-incident routes.
+Create/update/read/delete a user's separate profile at `/profiles/{user_id}`.
+All profile routes require a valid token, as do user-list/detail, supplier,
+and incident routes.
 
 ### 1. Install Dependencies
 

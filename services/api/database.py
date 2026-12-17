@@ -107,14 +107,21 @@ def _auth_doc(doc: Any) -> Dict[str, Any]:
     return {**doc, "id": str(doc.doc_id)}
 
 
-def create_user(email: str, hashed_password: str) -> Dict[str, Any]:
+def create_user(
+    email: str, hashed_password: str, role: str = "user", is_active: bool = True
+) -> Dict[str, Any]:
     """Create a credential-only user in the auth TinyDB file."""
     db = _auth_db()
     table = db.table("users")
     try:
         if table.get(lambda user: user.get("email", "").casefold() == email.casefold()):
             raise ValueError("A user with this email already exists")
-        user_id = table.insert({"email": email, "hashed_password": hashed_password})
+        user_id = table.insert({
+            "email": email,
+            "hashed_password": hashed_password,
+            "role": role,
+            "is_active": is_active,
+        })
         return _auth_doc(table.get(doc_id=user_id))
     finally:
         db.close()
