@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { Icon } from "@/components/ui";
+import { apiRequest, authorizedFetch } from "@/services/auth";
 
 // ── Types matching the Python analyzer JSON output ────────────────
 interface AnalysisReport {
@@ -192,15 +193,11 @@ export function IncidentAnalyzer() {
     try {
       const formData = new FormData();
       formData.append("file", file);
-      const response = await fetch("/api/incidents/analyze", {
+      const response = await apiRequest<AnalysisReport>("/api/incidents/analyze", {
         method: "POST",
         body: formData,
       });
-      const result = await response.json();
-      if (!response.ok) {
-        throw new Error(result.detail || `Server error (${response.status})`);
-      }
-      setReport(result as AnalysisReport);
+      setReport(response);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not analyze file.");
     } finally {
@@ -239,14 +236,14 @@ export function IncidentAnalyzer() {
     try {
       const formData = new FormData();
       formData.append("file", uploadedFile);
-      const response = await fetch("/api/incidents/analyze/export", {
+      const response = await authorizedFetch("/api/incidents/analyze/export", {
         method: "POST",
         body: formData,
       });
 
       if (!response.ok) {
-        const result = await response.json();
-        throw new Error(result.detail || "Export failed");
+        const result = await response.json().catch(() => null);
+        throw new Error(result?.detail || "Export failed");
       }
 
       const blob = await response.blob();

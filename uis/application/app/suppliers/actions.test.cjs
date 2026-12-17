@@ -14,6 +14,10 @@ test('supplier dashboard actions', async (t) => {
         const page = await browser.newPage();
         const errors = [];
         const patches = [];
+        await page.addInitScript(() => localStorage.setItem('trackflow_access_token', 'fixture-token'));
+        await page.route('**/auth/me', async (route) => {
+          await route.fulfill({ json: { id: 'fixture-user', email: 'supplier-test@example.com' } });
+        });
         let supplier = {
           id: 'fixture-1',
           name: 'Fictional Test Carrier',

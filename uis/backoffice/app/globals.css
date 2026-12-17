@@ -29,6 +29,8 @@ button:disabled, select:disabled { cursor: not-allowed; opacity: .63; }
 .internal-label { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; color: var(--muted); font-size: 12px; }
 .internal-label > span { width: 7px; height: 7px; border-radius: 50%; background: #419273; }
 .topbar-nav { display: flex; align-items: center; gap: 4px; }
+.topbar-nav a { padding: 5px 9px; border-radius: 6px; color: var(--muted); text-decoration: none; font-weight: 600; }
+.topbar-nav a:hover { background: #ecf3ef; color: var(--ink); }
 .topbar-link { padding: 4px 10px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600; color: var(--muted); transition: background .15s, color .15s; }
 .topbar-link:hover { background: #ecf3ef; color: var(--ink); }
 .topbar-link[aria-current="page"] { color: var(--green); background: #e6f4eb; }
@@ -203,6 +205,19 @@ body:has(.panel[open]) { overflow: hidden; }
 .feedback { margin: 8px 0; padding: 9px 11px; border-radius: 7px; line-height: 1.5; }
 .feedback.error { color: #822e2e; background: #fbecec; }
 .feedback.success { color: #215b43; background: #e9f5ed; }
+.auth-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse at top, #e4f1e8, var(--background) 60%); }
+.auth-card { width: min(100%, 440px); padding: 36px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 20px 60px #143b2412; }
+.auth-card h1 { margin: 12px 0 8px; font-size: 30px; letter-spacing: -.04em; }
+.auth-card > p { color: var(--muted); line-height: 1.55; }
+.auth-form { display: grid; gap: 16px; margin-top: 24px; }
+.auth-form label { display: grid; gap: 7px; font-weight: 650; }
+.auth-form textarea { min-height: 90px; resize: vertical; }
+.auth-form .button { width: 100%; }
+.auth-switch { margin-top: 22px !important; text-align: center; }
+.auth-switch a { color: var(--green); font-weight: 700; }
+.profile-card { max-width: 620px; padding: 24px; display: grid; gap: 12px; }
+.profile-card > p { line-height: 1.7; }
+@media (max-width: 680px) { .auth-card { padding: 25px 20px; } .topbar-nav { display: none; } }
 
 @media (max-width: 940px) {
   .directory-heading { align-items: flex-start; flex-direction: column; }

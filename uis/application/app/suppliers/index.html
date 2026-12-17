@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Supplier Directory | TrackFlow</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <script defer src="./suppliers.js?v=20261211-actions"></script>
+  <script defer src="./suppliers.js?v=20261217-auth"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -25,6 +25,17 @@
       padding: 1.5rem 0;
       margin-bottom: 2rem;
     }
+    .auth-panel { display: none; max-width: 440px; margin: 2rem auto; padding: 2rem; background: #fff; border: 1px solid #e5e7eb; border-radius: .75rem; box-shadow: 0 8px 32px rgba(15, 23, 42, .08); }
+    .auth-panel h2 { margin: 0 0 .5rem; color: #111827; }
+    .auth-panel p { margin: .5rem 0 1rem; color: #4b5563; }
+    .auth-panel form { display: grid; gap: .8rem; }
+    .auth-panel label { display: grid; gap: .35rem; }
+    .auth-panel button { width: 100%; }
+    .auth-error { min-height: 1.4rem; color: #b91c1c; }
+    .auth-links { margin-top: 1rem; text-align: center; }
+    .auth-links button, .session-actions button { padding: .3rem .5rem; color: #047857; background: transparent; text-decoration: underline; }
+    #session-actions { display: none; align-items: center; gap: .75rem; color: #4b5563; font-size: .875rem; }
+    .session-actions { display: flex; align-items: center; gap: .5rem; }
     .header-content {
       max-width: 1400px;
       margin: 0 auto;
@@ -268,17 +279,53 @@
       color: #6b7280;
       margin-top: 0.5rem;
     }
+    .auth-panel { display: none; max-width: 440px; margin: 2rem auto; padding: 2rem; background: #fff; border: 1px solid #e5e7eb; border-radius: .75rem; box-shadow: 0 8px 32px rgba(15, 23, 42, .08); }
+    .auth-panel h2 { margin: 0 0 .5rem; color: #111827; }
+    .auth-panel p { margin: .5rem 0 1rem; color: #4b5563; }
+    .auth-panel form { display: grid; gap: .8rem; }
+    .auth-panel label { display: grid; gap: .35rem; }
+    .auth-error { min-height: 1.4rem; color: #b91c1c; }
+    .auth-links { margin-top: 1rem; text-align: center; }
+    .auth-links button, .session-actions button { padding: .3rem .5rem; color: #047857; background: transparent; text-decoration: underline; }
+    #session-actions { display: none; align-items: center; gap: .75rem; color: #4b5563; font-size: .875rem; }
+    .session-actions { display: flex; align-items: center; gap: .5rem; }
+    .auth-panel button { width: 100%; }
+    .container.protected { display: none; }
   </style>
 </head>
 <body>
   <header>
     <div class="header-content">
       <h1>Supplier Directory</h1>
+      <div id="session-actions"><span id="session-email"></span><div class="session-actions"><button id="profile-link" type="button">Profile</button><button id="logout-btn" type="button">Log out</button></div></div>
       <button id="add-supplier-btn" class="secondary-btn">+ New Supplier</button>
     </div>
   </header>
 
-  <div class="container">
+  <section id="auth-panel" class="auth-panel" aria-live="polite">
+    <h2 id="auth-title">Sign in</h2><p>Use your TrackFlow account to access the supplier directory.</p>
+    <form id="auth-form">
+      <label>Email address<input id="auth-email" type="email" required autocomplete="email"></label>
+      <label>Password<input id="auth-password" type="password" required minlength="8" autocomplete="current-password"></label>
+      <button id="auth-submit" type="submit">Sign in</button>
+    </form>
+    <p id="auth-error" class="auth-error" role="alert"></p>
+    <div class="auth-links"><span id="auth-switch-label">New here?</span> <button id="auth-switch" type="button">Create an account</button></div>
+  </section>
+
+  <section id="profile-panel" class="auth-panel">
+    <h2>Your profile</h2><p id="profile-email"></p>
+    <form id="profile-form">
+      <label>Display name<input id="profile-name" required maxlength="120"></label>
+      <label>Phone<input id="profile-phone" maxlength="40"></label>
+      <label>Address<input id="profile-address" maxlength="250"></label>
+      <button type="submit">Save profile</button>
+    </form>
+    <p id="profile-message" class="auth-error" role="status"></p>
+    <div class="auth-links"><button id="profile-back" type="button">Back to suppliers</button></div>
+  </section>
+
+  <div class="container protected">
     <div id="stats" class="stats"></div>
 
     <div class="filters">

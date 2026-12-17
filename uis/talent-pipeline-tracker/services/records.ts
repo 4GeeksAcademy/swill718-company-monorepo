@@ -1,19 +1,12 @@
 import type { Candidate, CandidateInput, Note } from "@/types/candidate";
+import { apiRequest } from "@/services/auth";
 
 async function request<T>(path: string, method = "GET", body?: object, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(`/records${path}`, {
+  return apiRequest<T>(`/records${path}`, {
     method,
     signal,
-    cache: "no-store",
-    ...(body && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+    ...(body && { body: JSON.stringify(body) }),
   });
-  if (!response.ok) {
-    const data = response.headers.get("content-type")?.includes("application/json")
-      ? await response.json()
-      : null;
-    throw new Error(data?.error || `The request failed (${response.status}). Please try again.`);
-  }
-  return response.status === 204 ? undefined as T : await response.json();
 }
 
 const record = (id: string) => `/${encodeURIComponent(id)}`;
