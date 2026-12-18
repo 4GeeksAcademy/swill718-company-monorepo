@@ -9,7 +9,7 @@ import { Workspace } from "@/components/workspace";
 export function AuthShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const isPublic = pathname === "/login" || pathname === "/register";
+  const isPublic = pathname === "/login" || pathname === "/register" || pathname === "/forgot-password" || pathname === "/reset-password";
   const [validatedPath, setValidatedPath] = useState<string | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
 
@@ -32,7 +32,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
   if (isPublic) return <>{children}</>;
   if (validatedPath !== pathname) return <main className="workspace" role="status">Checking your session…</main>;
   return <>
-    <div className="session-bar"><span>Signed in as {account?.email}</span><Link href="/profile">Profile</Link><button type="button" onClick={signOut}>Log out</button></div>
+    <div className="session-bar"><span>Signed in as {account?.email}</span><Link href="/profile">Profile</Link><Link href="/account/change-password">Change password</Link><button type="button" onClick={signOut}>Log out</button></div>
     {pathname === "/profile" ? children : <Workspace>{children}</Workspace>}
   </>;
 }

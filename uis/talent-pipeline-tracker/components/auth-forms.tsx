@@ -12,6 +12,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const resetComplete = query.get("passwordReset") === "1";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError("");
@@ -27,10 +28,12 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   return <main className="auth-page"><section className="auth-card">
     <div className="eyebrow">TRACKFLOW — PEOPLE OPERATIONS</div><h1>{mode === "login" ? "Welcome back" : "Create your account"}</h1>
     <p>{mode === "login" ? "Sign in to continue to your workspace." : "Register an account to access the workspace."}</p>
+    {mode === "login" && resetComplete && <p className="feedback success" role="status">Your password was updated. Sign in with your new password.</p>}
     <form onSubmit={submit} className="auth-form"><label>Email address<input type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
       <label>Password<input type="password" required minLength={8} autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} /></label>
       {error && <p className="feedback error" role="alert">{error}</p>}<button className="button primary" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "login" ? "Sign in" : "Register"}</button>
     </form>
+    {mode === "login" && <p className="auth-switch"><Link href="/forgot-password">Forgot your password?</Link></p>}
     <p className="auth-switch">{mode === "login" ? <>New here? <Link href="/register">Create an account</Link></> : <>Already registered? <Link href="/login">Sign in</Link></>}</p>
   </section></main>;
 }

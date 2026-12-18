@@ -119,6 +119,27 @@ Create/update/read/delete a user's separate profile at `/profiles/{user_id}`.
 All profile routes require a valid token, as do user-list/detail, supplier,
 and incident routes.
 
+Password recovery supports three routes:
+
+- `POST /auth/forgot-password` accepts `{ "email": "..." }` and always returns
+  the same generic confirmation, whether or not the account exists. For an
+  active matching account, it stores only a SHA-256 digest of a random reset
+  token (30-minute expiry) and emails the link.
+- `POST /auth/reset-password` accepts `{ "token": "...", "new_password": "..." }`.
+  The token is one-use; successful reset updates the bcrypt hash and invalidates
+  all pending reset links for that account.
+- `POST /auth/change-password` requires a bearer token and accepts
+  `{ "current_password": "...", "new_password": "..." }`.
+  The current password must match; it also invalidates pending reset links.
+
+Email delivery uses Resend. Configure `RESEND_API_KEY` and optionally
+`RESEND_FROM_EMAIL` (defaults to Resend's onboarding sender), plus
+`FRONTEND_BASE_URL` for the UI origin (defaults to
+`http://127.0.0.1:3000`). Never commit provider keys. Without a configured
+Resend key or on delivery failure, the forgot-password endpoint still gives
+the generic response and discards the undelivered reset token. Check Resend's
+current sender/recipient restrictions before testing delivery.
+
 ### 1. Install Dependencies
 
 With [uv](https://docs.astral.sh/uv/) installed, run from the repository root:

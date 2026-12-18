@@ -218,6 +218,42 @@ class UserUpdate(BaseModel):
         return value
 
 
+class ForgotPasswordRequest(BaseModel):
+    """Email address requesting an account recovery link."""
+
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    """Short-lived token and replacement credential submitted from a reset link."""
+
+    token: str = Field(..., min_length=1, max_length=4096)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_password_length(cls, value):
+        return _validate_bcrypt_password_length(value)
+
+
+class ChangePasswordRequest(BaseModel):
+    """Current and replacement credentials for an authenticated account."""
+
+    current_password: str = Field(..., min_length=1, max_length=128)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_password_length(cls, value):
+        return _validate_bcrypt_password_length(value)
+
+
+class PasswordMessage(BaseModel):
+    """Generic password operation response."""
+
+    message: str
+
+
 class UserPublic(BaseModel):
     """Public credential record; password hashes are never serialized."""
 
