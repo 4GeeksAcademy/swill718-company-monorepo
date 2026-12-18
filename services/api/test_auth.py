@@ -1,8 +1,10 @@
 """Authentication, credential CRUD, and route-protection tests."""
 
 import os
+import hashlib
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -22,9 +24,12 @@ class AuthenticationTests(unittest.TestCase):
         self.secret_patch = patch.dict(os.environ, {"JWT_SECRET_KEY": "test-only-secret"})
         self.secret_patch.start()
         self.client = TestClient(app)
+        self.mail_patch = patch("routes.auth._send_password_reset_email")
+        self.send_reset_email = self.mail_patch.start()
 
     def tearDown(self):
         self.client.close()
+        self.mail_patch.stop()
         self.secret_patch.stop()
         self.db_patch.stop()
         self.temp_dir.cleanup()
@@ -113,9 +118,9 @@ class AuthenticationTests(unittest.TestCase):
             f"/users/{owner_id}", headers=headers,
             json={"password": "updated-password"},
         )
-        self.assertEqual(changed.status_code, 200)
+        self.assertEqual(changed.status_code, 400)
         self.assertTrue(auth_security.verify_password(
-            "updated-password", database.get_user_by_id(owner_id)["hashed_password"]
+            "safe-password-123", database.get_user_by_id(owner_id)["hashed_password"]
         ))
         self.assertEqual(self.client.delete(f"/users/{owner_id}", headers=headers).status_code, 204)
         self.assertIsNotNone(database.get_user_by_id(user_id))
@@ -188,6 +193,100 @@ class AuthenticationTests(unittest.TestCase):
         )
         self.assertEqual(self.client.delete(f"/users/{user['id']}", headers=headers).status_code, 204)
         self.assertIsNone(database.get_profile_by_user_id(user["id"]))
+
+    def test_forgot_password_has_generic_response_and_stores_only_token_hash(self):
+        user = database.create_user("recover@example.com", auth_security.hash_password("old-password"))
+        known = self.client.post("/auth/forgot-password", json={"email": "recover@example.com"})
+        unknown = self.client.post("/auth/forgot-password", json={"email": "missing@example.com"})
+        self.assertEqual(known.status_code, 200)
+        self.assertEqual(known.json(), unknown.json())
+        self.send_reset_email.assert_called_once()
+        reset_url = self.send_reset_email.call_args.args[1]
+        raw_token = reset_url.split("token=", 1)[1]
+        token_hash = hashlib.sha256(raw_token.encode()).hexdigest()
+        auth_db = database._auth_db()
+        try:
+            stored = auth_db.table("password_reset_tokens").get(
+                lambda item: item.get("token_hash") == token_hash
+            )
+            self.assertIsNotNone(stored)
+            self.assertNotEqual(stored["token_hash"], raw_token)
+            self.assertEqual(stored["user_id"], user["id"])
+        finally:
+            auth_db.close()
+
+    def test_reset_password_updates_and_invalidates_single_use_token(self):
+        user = database.create_user("reset@example.com", auth_security.hash_password("old-password"))
+        self.client.post("/auth/forgot-password", json={"email": "reset@example.com"})
+        raw_token = self.send_reset_email.call_args.args[1].split("token=", 1)[1]
+        response = self.client.post(
+            "/auth/reset-password", json={"token": raw_token, "new_password": "brand-new-password"}
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertTrue(auth_security.verify_password(
+            "brand-new-password", database.get_user_by_id(user["id"])["hashed_password"]
+        ))
+        reused = self.client.post(
+            "/auth/reset-password", json={"token": raw_token, "new_password": "another-password"}
+        )
+        self.assertEqual(reused.status_code, 400)
+
+    def test_expired_and_invalid_reset_tokens_are_rejected(self):
+        user = database.create_user("expired@example.com", auth_security.hash_password("old-password"))
+        raw_token = "expired-test-token"
+        database.create_password_reset_token(
+            user["id"], hashlib.sha256(raw_token.encode()).hexdigest(),
+            (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat(),
+        )
+        expired = self.client.post(
+            "/auth/reset-password", json={"token": raw_token, "new_password": "new-password"}
+        )
+        invalid = self.client.post(
+            "/auth/reset-password", json={"token": "not-issued", "new_password": "new-password"}
+        )
+        self.assertEqual(expired.status_code, 400)
+        self.assertEqual(invalid.status_code, 400)
+        self.assertTrue(auth_security.verify_password(
+            "old-password", database.get_user_by_id(user["id"])["hashed_password"]
+        ))
+
+    def test_change_password_verifies_current_password_and_invalidates_reset_links(self):
+        user = database.create_user("change@example.com", auth_security.hash_password("old-password"))
+        headers = {"Authorization": f"Bearer {auth_security.create_access_token(user['id'])}"}
+        invalid = self.client.post(
+            "/auth/change-password", headers=headers,
+            json={"current_password": "wrong-password", "new_password": "new-password"},
+        )
+        self.assertEqual(invalid.status_code, 400)
+        database.create_password_reset_token(
+            user["id"], "old-reset-hash", (datetime.now(timezone.utc) + timedelta(minutes=30)).isoformat()
+        )
+        changed = self.client.post(
+            "/auth/change-password", headers=headers,
+            json={"current_password": "old-password", "new_password": "new-password"},
+        )
+        self.assertEqual(changed.status_code, 200, changed.text)
+        self.assertTrue(auth_security.verify_password(
+            "new-password", database.get_user_by_id(user["id"])["hashed_password"]
+        ))
+        self.assertEqual(self.client.post(
+            "/auth/reset-password", json={"token": "old-reset-hash", "new_password": "third-password"}
+        ).status_code, 400)
+
+    def test_email_delivery_failure_remains_generic_and_discards_token(self):
+        database.create_user("delivery@example.com", auth_security.hash_password("old-password"))
+        self.send_reset_email.side_effect = RuntimeError("mail provider unavailable")
+        response = self.client.post("/auth/forgot-password", json={"email": "delivery@example.com"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()["message"],
+            "If that address is in our system, you'll receive a password reset link.",
+        )
+        auth_db = database._auth_db()
+        try:
+            self.assertEqual(auth_db.table("password_reset_tokens").all(), [])
+        finally:
+            auth_db.close()
 
 
 if __name__ == "__main__":

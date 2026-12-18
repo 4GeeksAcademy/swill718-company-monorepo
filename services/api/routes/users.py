@@ -56,12 +56,15 @@ def update_user_route(
     payload = update_data.model_dump(exclude_unset=True, exclude_none=True)
     if not payload:
         raise HTTPException(status_code=400, detail="No fields to update")
+    if "password" in payload:
+        raise HTTPException(
+            status_code=400,
+            detail="Use /auth/change-password to update your password.",
+        )
     if ({"role", "is_active"} & payload.keys()) and current_user.get("role", "user") != "admin":
         raise HTTPException(status_code=403, detail="Only admins may change roles or account status")
     if "email" in payload and payload["email"] is not None:
         payload["email"] = payload["email"].strip()
-    if "password" in payload and payload["password"] is not None:
-        payload["hashed_password"] = hash_password(payload.pop("password"))
     try:
         user = update_user(user_id, payload)
     except ValueError as exc:

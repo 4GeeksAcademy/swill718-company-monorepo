@@ -184,6 +184,74 @@ def update_user(user_id: str, update_data: Dict[str, Any]) -> Optional[Dict[str,
         return None
 
 
+def create_password_reset_token(user_id: str, token_hash: str, expires_at: str) -> None:
+    """Persist a hashed, one-use password reset token."""
+    db = _auth_db()
+    try:
+        db.table("password_reset_tokens").insert({
+            "user_id": user_id,
+            "token_hash": token_hash,
+            "expires_at": expires_at,
+        })
+    finally:
+        db.close()
+
+
+def discard_password_reset_token(token_hash: str) -> None:
+    """Remove a reset token that was not successfully delivered."""
+    db = _auth_db()
+    try:
+        db.table("password_reset_tokens").remove(
+            lambda token: token.get("token_hash") == token_hash
+        )
+    finally:
+        db.close()
+
+
+def consume_password_reset_token(token_hash: str, hashed_password: str) -> bool:
+    """Replace a user's password and consume the supplied reset token."""
+    db = _auth_db()
+    try:
+        users = db.table("users")
+        tokens = db.table("password_reset_tokens")
+        reset = tokens.get(lambda token: token.get("token_hash") == token_hash)
+        if not reset:
+            return False
+        try:
+            expires_at = datetime.fromisoformat(reset["expires_at"])
+        except (KeyError, TypeError, ValueError):
+            tokens.remove(doc_ids=[reset.doc_id])
+            return False
+        if expires_at <= datetime.now().astimezone():
+            tokens.remove(doc_ids=[reset.doc_id])
+            return False
+        try:
+            user_id = int(reset["user_id"])
+        except (KeyError, TypeError, ValueError):
+            tokens.remove(doc_ids=[reset.doc_id])
+            return False
+        user = users.get(doc_id=user_id)
+        if not user or not user.get("is_active", True):
+            tokens.remove(doc_ids=[reset.doc_id])
+            return False
+        users.update({"hashed_password": hashed_password}, doc_ids=[user_id])
+        tokens.remove(lambda token: token.get("user_id") == str(user_id))
+        return True
+    finally:
+        db.close()
+
+
+def invalidate_password_reset_tokens(user_id: str) -> None:
+    """Invalidate all outstanding reset links belonging to a user."""
+    db = _auth_db()
+    try:
+        db.table("password_reset_tokens").remove(
+            lambda token: token.get("user_id") == user_id
+        )
+    finally:
+        db.close()
+
+
 def delete_user(user_id: str) -> bool:
     try:
         db = _auth_db()
