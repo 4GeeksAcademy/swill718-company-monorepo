@@ -97,7 +97,7 @@ def print_report(report, filename, export_path=None):
     print(bar)
 
     if export_path:
-        print(f"  ✅ Exported to: {export_path}")
+        print("  ✅ Analysis CSV exported successfully.")
 
     return report
 
@@ -131,19 +131,43 @@ if __name__ == "__main__":
     json_mode = "--json" in sys.argv
 
     if not os.path.isfile(filepath):
-        print(f"Error: file not found — {filepath}")
+        print("Error: input file not found. Check the path and try again.", file=sys.stderr)
         sys.exit(1)
 
-    report = analyze_csv(filepath)
+    try:
+        report = analyze_csv(filepath)
+    except FileNotFoundError:
+        print("Error: input file could not be opened. Check the path and try again.", file=sys.stderr)
+        sys.exit(1)
+    except PermissionError:
+        print("Error: permission denied while reading the input file.", file=sys.stderr)
+        sys.exit(1)
+    except (UnicodeDecodeError, csv.Error):
+        print("Error: the CSV is unreadable. Check that it is valid UTF-8 CSV and try again.", file=sys.stderr)
+        sys.exit(1)
+    except OSError:
+        print("Error: a file operation failed. Check permissions and available storage.", file=sys.stderr)
+        sys.exit(1)
 
     if json_mode:
         print(json.dumps(report, indent=2))
     else:
         print_report(report, os.path.basename(filepath))
-        answer = input("Export results to CSV? [y / n]: ").strip().lower()
+        try:
+            answer = input("Export results to CSV? [y / n]: ").strip().lower()
+        except EOFError:
+            print("\nNo interactive input is available; skipping CSV export.")
+            sys.exit(0)
         print("=" * 60)
         if answer in ("y", "yes"):
-            export_path = export_to_csv(report, filepath)
-            print(f"  ✅ Exported to: {export_path}")
+            try:
+                export_to_csv(report, filepath)
+                print("  ✅ Analysis CSV exported successfully.")
+            except PermissionError:
+                print("Error: permission denied while exporting the analysis.", file=sys.stderr)
+                sys.exit(1)
+            except OSError:
+                print("Error: could not export the analysis. Check permissions and available storage.", file=sys.stderr)
+                sys.exit(1)
         else:
             print("  Skipped CSV export.")

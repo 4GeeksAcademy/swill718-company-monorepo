@@ -255,25 +255,32 @@ def build_invalid_records(start_id):
     return records
 
 def main():
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    try:
+        os.makedirs(OUTPUT_DIR, exist_ok=True)
+    except OSError:
+        print("Error: could not prepare the output directory. Check permissions and available storage.", file=sys.stderr)
+        return 1
 
     valid_records, next_id = build_valid_records()
     invalid_records = build_invalid_records(next_id)
     all_records = valid_records + invalid_records
-
     fieldnames = [
-        "incident_id", "date", "country", "customer_type",
-        "tracking_number", "carrier", "category", "description",
-        "status", "customer_email", "satisfaction_score",
+        "incident_id", "date", "country", "customer_type", "tracking_number",
+        "carrier", "category", "description", "status", "customer_email", "satisfaction_score",
     ]
 
-    with open(OUTPUT_FILE, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(all_records)
+    try:
+        with open(OUTPUT_FILE, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(all_records)
+    except OSError:
+        print("Error: could not write the generated data. Check permissions and available storage.", file=sys.stderr)
+        return 1
 
-    print(f"✅ Generated {len(all_records)} records → {OUTPUT_FILE}")
+    print(f"✅ Generated {len(all_records)} records in the data/raw directory.")
     print(f"   Valid: {len(valid_records)}, Invalid: {len(invalid_records)}")
+    return 0
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

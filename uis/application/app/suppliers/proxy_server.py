@@ -74,17 +74,6 @@ class ProxyHandler(http.server.SimpleHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(response_data)
                 
-        except URLError as e:
-            # Backend not available
-            self.send_response(503)
-            self.send_header('Content-Type', 'application/json')
-            self.end_headers()
-            error_response = json.dumps({
-                'error': 'Backend server not available',
-                'details': str(e)
-            }).encode()
-            self.wfile.write(error_response)
-
         except HTTPError as e:
             # Preserve API auth/validation statuses instead of turning them into proxy errors.
             response_data = e.read()
@@ -95,15 +84,25 @@ class ProxyHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header('Content-Length', str(len(response_data)))
             self.end_headers()
             self.wfile.write(response_data)
+
+        except URLError:
+            # Keep implementation and network details out of client responses.
+            self.send_response(503)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            error_response = json.dumps({
+                'error': 'The service is temporarily unavailable. Please try again.'
+            }).encode()
+            self.wfile.write(error_response)
             
         except Exception as e:
-            # Other errors
+            # Catch only at the HTTP request boundary; do not expose the cause.
+            self.log_error('Proxy request failed (%s)', type(e).__name__)
             self.send_response(500)
             self.send_header('Content-Type', 'application/json')
             self.end_headers()
             error_response = json.dumps({
-                'error': 'Proxy error',
-                'details': str(e)
+                'error': 'The request could not be completed. Please try again or contact support.'
             }).encode()
             self.wfile.write(error_response)
     

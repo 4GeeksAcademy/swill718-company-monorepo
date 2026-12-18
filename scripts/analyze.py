@@ -45,7 +45,7 @@ def export_to_csv(metrics, source_file):
         for key, value in metrics.items():
             writer.writerow([key, value])
 
-    print(f"  ✅ Exported to: {out_path}")
+    print("  ✅ Analysis CSV exported successfully.")
     return out_path
 
 
@@ -124,7 +124,11 @@ def analyze(filepath):
     metrics = report_metrics(report)
 
     # ── Ask user for export ──────────────────────────────────────
-    answer = input("Export results to CSV? [y / n]: ").strip().lower()
+    try:
+        answer = input("Export results to CSV? [y / n]: ").strip().lower()
+    except EOFError:
+        print("\nNo interactive input is available; skipping CSV export.")
+        return
     print(bar)
     if answer == "y" or answer == "yes":
         export_to_csv(metrics, filepath)
@@ -142,7 +146,20 @@ if __name__ == "__main__":
 
     filepath = sys.argv[1]
     if not os.path.isfile(filepath):
-        print(f"Error: file not found — {filepath}")
+        print("Error: input file not found. Check the path and try again.", file=sys.stderr)
         sys.exit(1)
 
-    analyze(filepath)
+    try:
+        analyze(filepath)
+    except FileNotFoundError:
+        print("Error: input file could not be opened. Check the path and try again.", file=sys.stderr)
+        sys.exit(1)
+    except PermissionError:
+        print("Error: permission denied while reading or exporting data.", file=sys.stderr)
+        sys.exit(1)
+    except (UnicodeDecodeError, csv.Error):
+        print("Error: the CSV is unreadable. Check that it is valid UTF-8 CSV and try again.", file=sys.stderr)
+        sys.exit(1)
+    except OSError:
+        print("Error: a file operation failed. Check available storage and permissions.", file=sys.stderr)
+        sys.exit(1)

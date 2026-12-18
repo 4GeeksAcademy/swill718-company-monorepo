@@ -2,6 +2,7 @@
 
 from datetime import datetime, timedelta, timezone
 import hashlib
+import logging
 import os
 import secrets
 
@@ -30,6 +31,7 @@ from models import (
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 PASSWORD_RESET_TOKEN_EXPIRE_MINUTES = 30
+logger = logging.getLogger("trackflow.api.auth")
 
 
 def _public(user: dict) -> UserPublic:
@@ -46,8 +48,8 @@ def register(user_data: UserCreate) -> UserPublic:
     """Register a regular user without requiring an existing bearer token."""
     try:
         user = create_user(user_data.email.strip(), hash_password(user_data.password))
-    except ValueError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError:
+        raise HTTPException(status_code=409, detail="An account with this email already exists.")
     return _public(user)
 
 
@@ -117,10 +119,10 @@ def forgot_password(request: ForgotPasswordRequest) -> PasswordMessage:
         reset_url = f"{frontend_url}/reset-password?token={raw_token}"
         try:
             _send_password_reset_email(user["email"], reset_url)
-        except Exception:
+        except Exception as exc:
             discard_password_reset_token(token_hash)
             # Do not reveal delivery or account existence through the API.
-            # Production deployments should emit an internal structured alert here.
+            logger.warning("Password reset delivery failed (%s)", type(exc).__name__)
     return PasswordMessage(message=generic_message)
 
 

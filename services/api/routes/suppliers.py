@@ -65,7 +65,7 @@ def filter_suppliers_by_country(country: str = Query(..., description="Country: 
         if country not in ["USA", "Spain"]:
             raise HTTPException(
                 status_code=422,
-                detail=f"Invalid country '{country}'. Must be 'USA' or 'Spain'."
+                detail="Choose USA or Spain as the country."
             )
         suppliers = filter_by_country(db, country)
         return [
@@ -97,7 +97,7 @@ def filter_suppliers_by_category(category: str = Query(..., description="Product
         if category not in VALID_CATEGORIES:
             raise HTTPException(
                 status_code=422,
-                detail=f"Invalid category '{category}'. Valid categories: {VALID_CATEGORIES}"
+                detail="Choose a supported supplier category."
             )
         suppliers = filter_by_category(db, category)
         return [
@@ -211,8 +211,8 @@ def update_supplier_detail(supplier_id: str, supplier_data: SupplierUpdate):
         from models import SupplierBase
         try:
             SupplierBase(**merged_for_validation)
-        except Exception as e:
-            raise HTTPException(status_code=422, detail=str(e))
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail="Supplier details are invalid. Please review the submitted fields.") from exc
         
         # Update in database
         updated = update_supplier(db, supplier_id, update_dict)

@@ -1,6 +1,10 @@
 """FastAPI application for the Supplier Management API."""
 
-from fastapi import Depends, FastAPI
+import logging
+
+from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 import sys
@@ -21,6 +25,8 @@ from routes.users import router as users_router
 from routes.profiles import router as profiles_router
 from auth_security import get_current_user
 
+logger = logging.getLogger("trackflow.api")
+
 # Lifespan context manager for startup/shutdown events
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -38,6 +44,25 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+
+@app.exception_handler(Exception)
+async def unexpected_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Catch unexpected request-scope failures without exposing internals."""
+    logger.error("Unhandled API error (%s)", type(exc).__name__)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "We couldn’t complete your request. Please try again or contact support."},
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def request_validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+    """Return safe, human-readable validation feedback without echoing input."""
+    return JSONResponse(
+        status_code=422,
+        content={"detail": "Some information needs attention. Please review the submitted fields and try again."},
+    )
 
 # Add CORS middleware
 app.add_middleware(

@@ -4,25 +4,29 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { apiRequest } from "@/services/auth";
+import { messageOf } from "@/components/ui";
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true);
+    event.preventDefault(); setBusy(true); setError("");
     try {
       await apiRequest<{ message: string }>("/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) }, false);
+      setSubmitted(true);
     } catch {
-      // Account existence and email delivery are intentionally not disclosed.
-    } finally { setSubmitted(true); setBusy(false); }
+      setError("We couldn’t send the request just now. Please try again or contact support.");
+    } finally { setBusy(false); }
   }
 
   return <main className="auth-page"><section className="auth-card"><div className="eyebrow">ACCOUNT RECOVERY</div><h1>Forgot your password?</h1>
     {submitted ? <p className="feedback success" role="status">If that address is in our system, you&apos;ll receive a password reset link.</p> : <>
       <p>Enter your account email. If there&apos;s a matching account, we&apos;ll send a reset link.</p>
       <form onSubmit={submit} className="auth-form"><label>Email address<input type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+        {error && <p className="feedback error" role="alert">{error}</p>}
         <button className="button primary" type="submit" disabled={busy}>{busy ? "Sending…" : "Send reset link"}</button>
       </form>
     </>}
@@ -47,15 +51,16 @@ export function ResetPasswordForm() {
     try {
       await apiRequest<{ message: string }>("/auth/reset-password", { method: "POST", body: JSON.stringify({ token, new_password: password }) }, false);
       router.replace("/login?passwordReset=1");
-    } catch (failure) { setError(failure instanceof Error ? failure.message : "Could not reset password."); }
+    } catch (failure) { setError(messageOf(failure)); }
     finally { setBusy(false); }
   }
 
-  return <main className="auth-page"><section className="auth-card"><div className="eyebrow">ACCOUNT RECOVERY</div><h1>Set a new password</h1><p>Choose a new password for your account.</p>
+  return <main className="auth-page"><section className="auth-card"><div className="eyebrow">ACCOUNT RECOVERY</div><h1>Set a new password</h1>
+    {!token ? <><p className="feedback error" role="alert">This reset link is incomplete or expired. Request a new link to continue.</p><Link className="button primary" href="/forgot-password">Request a new reset link</Link></> : <><p>Choose a new password for your account.</p>
     <form onSubmit={submit} className="auth-form"><label>New password<input type="password" required minLength={8} maxLength={72} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} /></label>
       <label>Confirm new password<input type="password" required minLength={8} maxLength={72} autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} /></label>
       {error && <p className="feedback error" role="alert">{error}</p>}<button className="button primary" type="submit" disabled={busy}>{busy ? "Updating…" : "Update password"}</button>
-    </form><p className="auth-switch"><Link href="/login">Back to sign in</Link></p>
+    </form></>}<p className="auth-switch"><Link href="/login">Back to sign in</Link></p>
   </section></main>;
 }
 
@@ -74,7 +79,7 @@ export function ChangePasswordForm() {
     try {
       const result = await apiRequest<{ message: string }>("/auth/change-password", { method: "POST", body: JSON.stringify({ current_password: currentPassword, new_password: password }) });
       setMessage(result.message); setCurrentPassword(""); setPassword(""); setConfirmation("");
-    } catch (failure) { setError(failure instanceof Error ? failure.message : "Could not change password."); }
+    } catch (failure) { setError(messageOf(failure)); }
     finally { setBusy(false); }
   }
 

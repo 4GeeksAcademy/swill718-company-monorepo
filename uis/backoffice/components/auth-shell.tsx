@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { apiRequest, clearToken, type Account } from "@/services/auth";
+import { messageOf } from "@/components/ui";
 
 export function AuthShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -11,9 +12,11 @@ export function AuthShell({ children }: { children: ReactNode }) {
   const publicRoute = pathname === "/login" || pathname === "/register" || pathname === "/forgot-password" || pathname === "/reset-password";
   const [validatedPath, setValidatedPath] = useState<string | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
+  const [sessionError, setSessionError] = useState("");
 
   useEffect(() => {
     let active = true;
+    setSessionError("");
     if (publicRoute) {
       return () => { active = false; };
     }
@@ -23,15 +26,16 @@ export function AuthShell({ children }: { children: ReactNode }) {
     }
     apiRequest<Account>("/auth/me").then((user) => {
       if (active) { setAccount(user); setValidatedPath(pathname); }
-    }).catch(() => {
-      clearToken();
-      if (active) router.replace(`/login?next=${encodeURIComponent(pathname + window.location.search)}`);
+    }).catch((failure) => {
+      if (active) setSessionError(messageOf(failure));
     });
     return () => { active = false; };
   }, [pathname, publicRoute, router]);
 
   if (publicRoute) return <>{children}</>;
-  if (validatedPath !== pathname) return <main className="workspace" role="status">Checking your session…</main>;
+  if (validatedPath !== pathname) return <main className="workspace">{sessionError
+    ? <section className="directory"><p className="feedback error" role="alert">{sessionError}</p><button className="button secondary" type="button" onClick={() => window.location.reload()}>Try again</button><Link className="button secondary" href="/login">Back to sign in</Link></section>
+    : <p role="status">Checking your session…</p>}</main>;
   return <>
     <header className="topbar"><div className="topbar-inner">
       <Link href="/" className="brand"><span className="brand-mark">T</span>TrackFlow</Link>

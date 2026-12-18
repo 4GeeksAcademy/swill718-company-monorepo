@@ -25,8 +25,8 @@ def create_profile_route(user_id: str, profile_data: ProfileCreate) -> ProfilePu
     _ensure_user(user_id)
     try:
         return ProfilePublic(**create_profile(user_id, profile_data.model_dump()))
-    except ValueError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError:
+        raise HTTPException(status_code=409, detail="A profile already exists for this account.")
 
 
 @router.get("/{user_id}", response_model=ProfilePublic)

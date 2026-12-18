@@ -78,7 +78,8 @@ export function Feedback({ error, success }: { error?: string; success?: string 
 }
 
 export function messageOf(error: unknown) {
-  return error instanceof Error ? error.message : "Something went wrong. Please try again.";
+  if (error instanceof Error && error.message && !/\b(traceback|exception|stack|syntaxerror|typeerror|referenceerror|json parse|unexpected token| at [\w./:-]+:\d+)\b/i.test(error.message)) return error.message;
+  return "Something went wrong. Please try again or contact support if the problem continues.";
 }
 
 export function formatDate(value: string) {

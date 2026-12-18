@@ -55,7 +55,9 @@ function authHeaders(headers = {}) {
 }
 
 async function authRequest(path, options = {}) {
-  const response = await fetch(`${AUTH_URL}${path}`, { ...options, headers: authHeaders(options.headers || {}) });
+  let response;
+  try { response = await fetch(`${AUTH_URL}${path}`, { ...options, headers: authHeaders(options.headers || {}) }); }
+  catch { throw new Error('We could not connect. Check your connection and try again.'); }
   if (response.status === 401) {
     localStorage.removeItem(TOKEN_KEY);
     showLogin();
@@ -65,7 +67,9 @@ async function authRequest(path, options = {}) {
 }
 
 async function protectedFetch(url, options = {}) {
-  const response = await fetch(url, { ...options, headers: authHeaders(options.headers || {}) });
+  let response;
+  try { response = await fetch(url, { ...options, headers: authHeaders(options.headers || {}) }); }
+  catch { throw new Error('We could not connect. Check your connection and try again.'); }
   if (response.status === 401) {
     localStorage.removeItem(TOKEN_KEY);
     showLogin();
@@ -83,7 +87,8 @@ function showLogin() {
 }
 
 function failAuth(error) {
-  document.getElementById('profile-message').textContent = error.message || 'Could not load profile.';
+  document.getElementById('profile-message').textContent = error instanceof Error && !/\b(traceback|exception|stack|json parse|unexpected token)\b/i.test(error.message)
+    ? error.message : 'We could not load the profile. Please try again or contact support.';
   if (!localStorage.getItem(TOKEN_KEY)) showLogin();
 }
 
@@ -98,15 +103,21 @@ async function initializeAuth() {
   if (!token) { showLogin(); return; }
   try {
     const response = await authRequest('/me');
-    if (!response.ok) throw new Error('Session validation failed.');
-    const account = await response.json();
+    if (!response.ok) throw new Error(await responseMessage(response));
+    let account;
+    try { account = await response.json(); }
+    catch { throw new Error('We received an unexpected response. Please try again or contact support.'); }
     document.getElementById('session-email').textContent = account.email;
     document.getElementById('session-actions').style.display = 'flex';
     document.getElementById('add-supplier-btn').style.display = '';
     document.querySelector('.container').classList.remove('protected');
     initializeApp();
   } catch (error) {
-    if (localStorage.getItem(TOKEN_KEY)) showLogin();
+    if (localStorage.getItem(TOKEN_KEY)) {
+      document.getElementById('auth-error').textContent = error instanceof Error && !/\b(traceback|exception|stack|json parse|unexpected token)\b/i.test(error.message)
+        ? error.message : 'We could not verify your session. Please sign in again.';
+      showLogin();
+    }
   }
 }
 
@@ -126,30 +137,40 @@ async function handleAuthSubmit(event) {
   const errorNode = document.getElementById('auth-error');
   const email = document.getElementById('auth-email').value;
   const password = document.getElementById('auth-password').value;
+  const submitButton = document.getElementById('auth-submit');
+  submitButton.disabled = true;
+  submitButton.textContent = authMode === 'login' ? 'Signing in…' : 'Creating account…';
   try {
     if (authMode === 'register') {
-      const created = await fetch(`${window.location.origin}/auth/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+      const created = await authRequest('/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
       if (!created.ok) throw new Error(await responseMessage(created));
     }
     const body = new URLSearchParams({ username: email, password });
-    const response = await fetch(`${window.location.origin}/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+    const response = await authRequest('/login', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
     if (!response.ok) throw new Error(await responseMessage(response));
     const result = await response.json();
     localStorage.setItem(TOKEN_KEY, result.access_token);
     await initializeAuthSession();
     document.getElementById('auth-panel').style.display = 'none';
-  } catch (error) { errorNode.textContent = error.message || 'Authentication failed.'; }
+  } catch (error) { errorNode.textContent = error instanceof Error && !/\b(traceback|exception|stack|json parse|unexpected token)\b/i.test(error.message) ? error.message : 'We could not sign you in. Please try again or contact support.'; }
+  finally { submitButton.disabled = false; submitButton.textContent = authMode === 'login' ? 'Sign in' : 'Register'; }
 }
 
 async function responseMessage(response) {
-  const data = await response.json().catch(() => null);
-  return data?.detail || data?.error || `Request failed (${response.status}).`;
+  if (response.status === 401) return 'Your session may have expired. Please sign in again.';
+  if (response.status === 403) return 'You do not have permission to do that.';
+  if (response.status === 404) return 'We could not find that information.';
+  if (response.status === 422) return 'Some information needs attention. Please review the form and try again.';
+  if (response.status === 409) return 'That information is already in use. Please review it and try again.';
+  return 'We could not complete that request. Please try again or contact support.';
 }
 
 async function initializeAuthSession() {
   const response = await authRequest('/me');
   if (!response.ok) throw new Error(await responseMessage(response));
-  const account = await response.json();
+  let account;
+  try { account = await response.json(); }
+  catch { throw new Error('We received an unexpected response. Please try again or contact support.'); }
   document.getElementById('session-email').textContent = account.email;
   document.getElementById('session-actions').style.display = 'flex';
   document.getElementById('add-supplier-btn').style.display = '';
@@ -160,20 +181,24 @@ async function initializeAuthSession() {
 async function showProfile() {
   document.querySelector('.container').classList.add('protected');
   document.getElementById('profile-panel').style.display = 'block';
-  document.getElementById('profile-message').textContent = '';
+  document.getElementById('profile-message').textContent = 'Loading profile…';
   let response;
   try { response = await authRequest('/me'); } catch (error) { failAuth(error); return; }
   if (!response.ok) {
     document.getElementById('profile-message').textContent = await responseMessage(response);
     return;
   }
-  const account = await response.json();
+  let account;
+  try { account = await response.json(); }
+  catch { document.getElementById('profile-message').textContent = 'We received an unexpected response. Please try again or contact support.'; return; }
   document.getElementById('profile-email').textContent = account.email;
   let profileResponse;
   try { profileResponse = await protectedFetch(`${window.location.origin}/profiles/${encodeURIComponent(account.id)}`); }
   catch (error) { failAuth(error); return; }
   if (profileResponse.ok) {
-    const profile = await profileResponse.json();
+    let profile;
+    try { profile = await profileResponse.json(); }
+    catch { document.getElementById('profile-message').textContent = 'We received an unexpected response. Please try again or contact support.'; return; }
     document.getElementById('profile-name').value = profile.display_name || '';
     document.getElementById('profile-phone').value = profile.phone || '';
     document.getElementById('profile-address').value = profile.address || '';
@@ -183,18 +208,26 @@ async function showProfile() {
     document.getElementById('profile-address').value = '';
   } else {
     document.getElementById('profile-message').textContent = await responseMessage(profileResponse);
+    return;
   }
   document.getElementById('profile-panel').dataset.userId = account.id;
+  document.getElementById('profile-message').textContent = '';
 }
 
 async function saveProfile(event) {
   event.preventDefault();
   const panel = document.getElementById('profile-panel');
   const userId = panel.dataset.userId;
+  const messageNode = document.getElementById('profile-message');
+  messageNode.textContent = '';
+  if (!userId) { messageNode.textContent = 'Your account could not be verified. Please sign in again.'; return; }
+  const button = document.querySelector('#profile-form button[type="submit"]');
+  button.disabled = true;
+  button.textContent = 'Saving…';
   try {
     const profileResponse = await protectedFetch(`${window.location.origin}/profiles/${encodeURIComponent(userId)}`);
     if (!profileResponse.ok && profileResponse.status !== 404) {
-      document.getElementById('profile-message').textContent = await responseMessage(profileResponse);
+      messageNode.textContent = await responseMessage(profileResponse);
       return;
     }
     const exists = profileResponse.ok;
@@ -202,8 +235,9 @@ async function saveProfile(event) {
       method: exists ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ display_name: document.getElementById('profile-name').value, phone: document.getElementById('profile-phone').value, address: document.getElementById('profile-address').value })
     });
-    document.getElementById('profile-message').textContent = response.ok ? 'Profile saved.' : await responseMessage(response);
-  } catch (error) { failAuth(error); }
+    messageNode.textContent = response.ok ? 'Profile saved.' : await responseMessage(response);
+  } catch (error) { messageNode.textContent = error instanceof Error && !/\b(traceback|exception|stack|json parse|unexpected token)\b/i.test(error.message) ? error.message : 'We could not save the profile. Please try again or contact support.'; }
+  finally { button.disabled = false; button.textContent = 'Save profile'; }
 }
 
 function initializeApp() {
@@ -256,30 +290,27 @@ async function loadSuppliers() {
   container.innerHTML = '<div class="loading">Loading suppliers...</div>';
   
   try {
-    console.log('API_URL:', API_URL);
-    console.log('Hostname:', window.location.hostname);
-    console.log('Protocol:', window.location.protocol);
-    
     const response = await protectedFetch(API_URL);
-    console.log('Response status:', response.status);
-    
     if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      throw new Error(await responseMessage(response));
     }
-    
-    suppliers = await response.json();
-    console.log('Loaded suppliers:', suppliers.length);
+    try { suppliers = await response.json(); }
+    catch { throw new Error('We received an unexpected response. Please try again or contact support.'); }
     updateStats();
     applyFilters();
   } catch (error) {
-    console.error('Error loading suppliers:', error);
-    console.error('Full API_URL:', API_URL);
-    container.innerHTML = `<div class="error">
-      <strong>Failed to load suppliers</strong><br>
-      API Endpoint: ${API_URL}<br>
-      Error: ${error.message}<br><br>
-      <small>Make sure the FastAPI server is running and accessible</small>
-    </div>`;
+    container.innerHTML = '';
+    const message = document.createElement('div');
+    message.className = 'error';
+    message.setAttribute('role', 'alert');
+    const text = document.createElement('p');
+    text.textContent = error instanceof Error && !/\b(traceback|exception|stack|json parse|unexpected token)\b/i.test(error.message)
+      ? error.message : 'We could not load suppliers. Please try again or contact support.';
+    const retry = document.createElement('button');
+    retry.type = 'button'; retry.className = 'button secondary'; retry.textContent = 'Try again';
+    retry.addEventListener('click', loadSuppliers);
+    message.append(text, retry);
+    container.appendChild(message);
   }
 }
 
@@ -494,6 +525,8 @@ async function handleFormSubmit(e) {
     if (payload[key] === undefined) delete payload[key];
   });
   
+  const submitButton = document.querySelector('#supplier-form button[type="submit"]');
+  if (submitButton) { submitButton.disabled = true; submitButton.textContent = 'Saving…'; }
   try {
     const url = currentEditId ? `${API_URL}/${currentEditId}` : API_URL;
     const method = currentEditId ? 'PATCH' : 'POST';
@@ -507,15 +540,7 @@ async function handleFormSubmit(e) {
     });
     
     if (!response.ok) {
-      const error = await response.json();
-      if (error.detail) {
-        const errorMessage = Array.isArray(error.detail) 
-          ? error.detail.map(e => e.msg || JSON.stringify(e)).join('; ')
-          : error.detail;
-        showError(errorMessage);
-      } else {
-        showError('Failed to save supplier');
-      }
+      showError(await responseMessage(response));
       return;
     }
     
@@ -524,9 +549,9 @@ async function handleFormSubmit(e) {
     showSuccess(wasEditing ? 'Supplier updated' : 'Supplier created');
     await loadSuppliers();
   } catch (error) {
-    console.error('Error saving supplier:', error);
-    showError('An error occurred while saving');
-  }
+    showError(error instanceof Error && !/\b(traceback|exception|stack|json parse|unexpected token)\b/i.test(error.message)
+      ? error.message : 'We could not save the supplier. Please try again or contact support.');
+  } finally { if (submitButton) { submitButton.disabled = false; submitButton.textContent = currentEditId ? 'Update Supplier' : 'Create Supplier'; } }
 }
 
 async function toggleSupplierStatus(id) {
@@ -537,6 +562,8 @@ async function toggleSupplierStatus(id) {
   const actionLabel = newStatus === 'suspended' ? 'suspend' : 'activate';
   if (!confirm(`Are you sure you want to ${actionLabel} ${supplier.name}?`)) return;
   
+  const actionButton = document.querySelector(`[data-action="toggle-status"][data-id="${CSS.escape(id)}"]`);
+  if (actionButton) { actionButton.disabled = true; actionButton.textContent = 'Updating…'; }
   try {
     const response = await protectedFetch(`${API_URL}/${id}`, {
       method: 'PATCH',
@@ -546,14 +573,14 @@ async function toggleSupplierStatus(id) {
       body: JSON.stringify({ status: newStatus })
     });
     
-    if (!response.ok) throw new Error('Failed to update status');
+    if (!response.ok) throw new Error(await responseMessage(response));
     
     showSuccess(`Supplier ${newStatus}`);
     await loadSuppliers();
   } catch (error) {
-    console.error('Error updating status:', error);
-    showError('Failed to update supplier status');
-  }
+    showError(error instanceof Error && !/\b(traceback|exception|stack|json parse|unexpected token)\b/i.test(error.message)
+      ? error.message : 'We could not update the supplier. Please try again or contact support.');
+  } finally { if (actionButton) actionButton.disabled = false; }
 }
 
 async function updateRate(id) {
@@ -568,7 +595,8 @@ async function updateRate(id) {
     alert('Invalid rate. Please enter a positive number.');
     return;
   }
-  
+  const actionButton = document.querySelector(`[data-action="update-rate"][data-id="${CSS.escape(id)}"]`);
+  if (actionButton) { actionButton.disabled = true; actionButton.textContent = 'Updating…'; }
   try {
     const response = await protectedFetch(`${API_URL}/${id}`, {
       method: 'PATCH',
@@ -578,17 +606,20 @@ async function updateRate(id) {
       body: JSON.stringify({ rate_per_shipment: rateNum })
     });
     
-    if (!response.ok) throw new Error('Failed to update rate');
+    if (!response.ok) throw new Error(await responseMessage(response));
     
     showSuccess(`Rate updated to ${rateNum} ${supplier.currency}`);
     await loadSuppliers();
   } catch (error) {
-    console.error('Error updating rate:', error);
-    showError('Failed to update rate');
-  }
+    showError(error instanceof Error && !/\b(traceback|exception|stack|json parse|unexpected token)\b/i.test(error.message)
+      ? error.message : 'We could not update the rate. Please try again or contact support.');
+  } finally { if (actionButton) actionButton.disabled = false; }
 }
 
 function showError(message) {
+  if (/\b(traceback|exception|stack|syntaxerror|typeerror|referenceerror|json parse|unexpected token| at [\w./:-]+:\d+)\b/i.test(message)) {
+    message = 'We could not complete that request. Please try again or contact support.';
+  }
   const msgDiv = document.getElementById('error-message') || createMessageDiv('error-message', 'error');
   msgDiv.style.color = '#dc2626';
   msgDiv.textContent = '❌ ' + message;
