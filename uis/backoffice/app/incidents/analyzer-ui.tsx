@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import { Icon } from "@/components/ui";
 import { apiRequest, authorizedFetch } from "@/services/auth";
+import { messageOf } from "@/components/ui";
 
 // ── Types matching the Python analyzer JSON output ────────────────
 interface AnalysisReport {
@@ -180,6 +181,7 @@ export function IncidentAnalyzer() {
   const [report, setReport] = useState<AnalysisReport | null>(null);
   const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [exportMessage, setExportMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
@@ -199,7 +201,7 @@ export function IncidentAnalyzer() {
       });
       setReport(response);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not analyze file.");
+      setError(messageOf(err));
     } finally {
       setLoading(false);
     }
@@ -233,6 +235,7 @@ export function IncidentAnalyzer() {
     if (!uploadedFile) return;
     
     setExporting(true);
+    setExportMessage("");
     try {
       const formData = new FormData();
       formData.append("file", uploadedFile);
@@ -242,8 +245,10 @@ export function IncidentAnalyzer() {
       });
 
       if (!response.ok) {
-        const result = await response.json().catch(() => null);
-        throw new Error(result?.detail || "Export failed");
+        if (response.status === 401) throw new Error("Your session may have expired. Please sign in again.");
+        if (response.status === 403) throw new Error("You do not have permission to export this report.");
+        if (response.status === 413) throw new Error("This file is too large. Choose a smaller file and try again.");
+        throw new Error("We could not export the report. Please try again or contact support.");
       }
 
       const blob = await response.blob();
@@ -255,8 +260,10 @@ export function IncidentAnalyzer() {
       a.click();
       document.body.removeChild(a);
       window.setTimeout(() => window.URL.revokeObjectURL(url), 0);
+      setExportMessage("Your report is ready to download.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not export CSV.");
+      setExportMessage(err instanceof Error && !/\b(traceback|exception|stack|json|syntaxerror|typeerror|referenceerror| at [\w./:-]+:\d+)\b/i.test(err.message)
+        ? err.message : "We could not export the report. Please try again or contact support.");
     } finally {
       setExporting(false);
     }
@@ -317,6 +324,7 @@ export function IncidentAnalyzer() {
                 <Icon name="download" size={16} /> 
                 {exporting ? "Exporting…" : "Export CSV"}
               </button>
+              {exportMessage && <span role="status" className="feedback">{exportMessage}</span>}
               <button className="button secondary" onClick={() => { setReport(null); setUploadedFile(null); }}>
                 <Icon name="close" size={16} /> Clear
               </button>

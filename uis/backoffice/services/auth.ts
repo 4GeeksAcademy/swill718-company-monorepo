@@ -21,6 +21,23 @@ export class ApiError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
 }
 
+const SAFE_MESSAGES: Record<number, string> = {
+  400: "Please check your information and try again.",
+  401: "Your session may have expired. Please sign in again.",
+  403: "You don’t have permission to do that.",
+  404: "We couldn’t find that information.",
+  409: "That information is already in use. Please review it and try again.",
+  413: "This file is too large. Choose a smaller file and try again.",
+  422: "Some information needs attention. Please review the form and try again.",
+};
+
+async function responseError(response: Response): Promise<ApiError> {
+  return new ApiError(
+    SAFE_MESSAGES[response.status] ?? "We couldn’t complete that request. Please try again or contact support.",
+    response.status,
+  );
+}
+
 export function getToken() {
   return typeof window === "undefined" ? null : window.localStorage.getItem(TOKEN_KEY);
 }
@@ -38,7 +55,9 @@ export async function authorizedFetch(path: string, options: RequestInit = {}, a
   if (options.body && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
-  const response = await fetch(path, { ...options, headers, cache: "no-store" });
+  let response: Response;
+  try { response = await fetch(path, { ...options, headers, cache: "no-store" }); }
+  catch { throw new ApiError("We couldn’t connect. Check your connection and try again.", 0); }
   if (response.status === 401 && authenticated && typeof window !== "undefined") {
     clearToken();
     window.location.replace(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
@@ -49,11 +68,11 @@ export async function authorizedFetch(path: string, options: RequestInit = {}, a
 export async function apiRequest<T>(path: string, options: RequestInit = {}, authenticated = true): Promise<T> {
   const response = await authorizedFetch(path, options, authenticated);
   if (!response.ok) {
-    const result = await response.json().catch(() => null);
-    const detail = result?.detail;
-    throw new ApiError(typeof detail === "string" ? detail : `Request failed (${response.status}).`, response.status);
+    throw await responseError(response);
   }
-  return response.status === 204 ? undefined as T : await response.json() as T;
+  if (response.status === 204) return undefined as T;
+  try { return await response.json() as T; }
+  catch { throw new ApiError("We received an unexpected response. Please try again or contact support.", response.status); }
 }
 
 export async function signIn(email: string, password: string) {

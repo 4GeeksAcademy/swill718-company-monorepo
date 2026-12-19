@@ -23,8 +23,8 @@ def create_user_route(user_data: UserCreate) -> UserPublic:
     """Create a regular user; administrative creation uses registration only."""
     try:
         user = create_user(user_data.email.strip(), hash_password(user_data.password))
-    except ValueError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError:
+        raise HTTPException(status_code=409, detail="An account with this email already exists.")
     return _public(user)
 
 
@@ -67,8 +67,8 @@ def update_user_route(
         payload["email"] = payload["email"].strip()
     try:
         user = update_user(user_id, payload)
-    except ValueError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError:
+        raise HTTPException(status_code=409, detail="An account with this email already exists.")
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
     return _public(user)

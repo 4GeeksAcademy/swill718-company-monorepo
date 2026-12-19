@@ -48,8 +48,10 @@ async def _read_records(file: UploadFile) -> list[dict[str, str | None]]:
         if not REQUIRED_COLUMNS.issubset(reader.fieldnames):
             raise ValueError("CSV is missing one or more required incident columns.")
         return list(reader)
-    except (UnicodeDecodeError, csv.Error, ValueError) as exc:
-        raise HTTPException(status_code=400, detail=f"Invalid CSV file: {exc}") from exc
+    except UnicodeDecodeError as exc:
+        raise HTTPException(status_code=400, detail="The CSV file must use UTF-8 encoding.") from exc
+    except (csv.Error, ValueError) as exc:
+        raise HTTPException(status_code=400, detail="The CSV file is invalid. Check its header and formatting.") from exc
     finally:
         await file.close()
 

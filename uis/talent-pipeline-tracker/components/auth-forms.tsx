@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { apiRequest, signIn, type Account } from "@/services/auth";
+import { messageOf } from "@/components/ui";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
@@ -21,7 +22,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       await signIn(email, password);
       const destination = query.get("next");
       router.replace(destination?.startsWith("/") && !destination.startsWith("//") ? destination : "/");
-    } catch (failure) { setError(failure instanceof Error ? failure.message : "Authentication failed. Please try again."); }
+    } catch (failure) { setError(messageOf(failure)); }
     finally { setBusy(false); }
   }
 
