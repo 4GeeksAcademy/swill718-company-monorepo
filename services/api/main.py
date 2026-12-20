@@ -1,6 +1,10 @@
 """FastAPI application for the Supplier Management API."""
 
 import logging
+from dotenv import load_dotenv
+
+# Load .env / .env.local before any module reads environment variables
+load_dotenv()
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -18,8 +22,9 @@ sys.path.insert(0, str(REPOSITORY_ROOT))
 sys.path.insert(0, str(API_ROOT))
 
 from seed import seed_database
+from scripts.seed_incidents import seed_csv as seed_historical_incidents
 from routes.suppliers import router as suppliers_router
-from routes.incidents import router as incidents_router
+from routes.incident_management import router as incident_management_router
 from routes.auth import router as auth_router
 from routes.users import router as users_router
 from routes.profiles import router as profiles_router
@@ -33,6 +38,11 @@ async def lifespan(app: FastAPI):
     """Handle startup and shutdown events."""
     # Startup: seed the database
     seed_database()
+    try:
+        inserted = seed_historical_incidents()
+        logger.info("Historical incident seed complete (%d inserted)", inserted)
+    except (OSError, ValueError) as exc:
+        logger.error("Historical incident seed could not complete (%s)", type(exc).__name__)
     yield
     # Shutdown: nothing to do (database closes automatically)
 
@@ -75,7 +85,7 @@ app.add_middleware(
 
 # Include routes
 app.include_router(suppliers_router, dependencies=[Depends(get_current_user)])
-app.include_router(incidents_router, dependencies=[Depends(get_current_user)])
+app.include_router(incident_management_router)
 app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(profiles_router)

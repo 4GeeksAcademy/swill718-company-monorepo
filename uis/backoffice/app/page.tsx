@@ -14,9 +14,9 @@ export default function BackofficeHome() {
         <div className="directory-heading">
           <div>
             <h2 id="tools-heading">Operations tools</h2>
-            <p>Analyze incident reports and export aggregate metrics.</p>
+            <p>Log, search, and track incidents with live team-wide metrics.</p>
           </div>
-          <Link className="button primary" href="/incidents">Incident analysis</Link>
+          <Link className="button primary" href="/incidents">Open incident manager</Link>
         </div>
       </section>
     </main>

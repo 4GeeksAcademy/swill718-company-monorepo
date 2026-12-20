@@ -1,5 +1,1 @@
-{"timestamp":"00:00:00.842","source":"Server","level":"LOG","message":""}
-{"timestamp":"00:00:00.843","source":"Server","level":"LOG","message":"✓ Generated AGENTS.md for AI agents. Set `agentRules: false` in next.config to disable."}
-{"timestamp":"00:01:09.660","source":"Server","level":"LOG","message":"○ Compiling / ..."}
-{"timestamp":"00:01:12.906","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
-{"timestamp":"00:02:02.016","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:00:03.078","source":"Server","level":"LOG","message":""}

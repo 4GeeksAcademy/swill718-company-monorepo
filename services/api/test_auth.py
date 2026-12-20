@@ -83,7 +83,7 @@ class AuthenticationTests(unittest.TestCase):
 
     def test_sensitive_routes_require_valid_session(self):
         self.assertEqual(self.client.get("/api/suppliers").status_code, 401)
-        self.assertEqual(self.client.post("/api/incidents/analyze").status_code, 401)
+        self.assertEqual(self.client.post("/api/incidents", json={}).status_code, 401)
         self.assertEqual(self.client.get("/users").status_code, 401)
         self.assertEqual(self.client.get("/auth/me").status_code, 401)
         self.assertEqual(self.client.get("/profiles/1").status_code, 401)

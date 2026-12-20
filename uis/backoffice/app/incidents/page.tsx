@@ -1,10 +1,10 @@
-import { IncidentAnalyzer } from "./analyzer-ui";
+import { IncidentManager } from "./incident-manager";
 
 export const metadata = {
-  title: "Incident Analysis | TrackFlow Backoffice",
-  description: "TrackFlow Operations — Analyze customer incident reports.",
+  title: "Incident Manager | TrackFlow Backoffice",
+  description: "TrackFlow Operations — log, search, and track incidents.",
 };
 
 export default function IncidentsPage() {
-  return <IncidentAnalyzer />;
+  return <IncidentManager />;
 }

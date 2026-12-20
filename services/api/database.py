@@ -11,6 +11,80 @@ DB_DIR = Path(__file__).parent / "data"
 DB_DIR.mkdir(exist_ok=True)
 DB_PATH = DB_DIR / "suppliers.json"
 AUTH_DB_PATH = DB_DIR / "auth.json"
+INCIDENTS_DB_PATH = DB_DIR / "incidents.json"
+
+
+def _incidents_db() -> TinyDB:
+    """Open the operational incidents store, isolated from supplier data."""
+    return TinyDB(str(INCIDENTS_DB_PATH))
+
+
+def list_incidents() -> List[Dict[str, Any]]:
+    db = _incidents_db()
+    try:
+        table = db.table("incidents")
+        return [{**doc, "id": str(doc.doc_id)} for doc in table.all()]
+    finally:
+        db.close()
+
+
+def get_incident(incident_id: str) -> Optional[Dict[str, Any]]:
+    try:
+        db = _incidents_db()
+        try:
+            doc = db.table("incidents").get(doc_id=int(incident_id))
+            return {**doc, "id": str(doc.doc_id)} if doc else None
+        finally:
+            db.close()
+    except (ValueError, TypeError):
+        return None
+
+
+def create_incident(incident_data: Dict[str, Any]) -> Dict[str, Any]:
+    db = _incidents_db()
+    try:
+        table = db.table("incidents")
+        doc_id = table.insert(incident_data)
+        return {**table.get(doc_id=doc_id), "id": str(doc_id)}
+    finally:
+        db.close()
+
+
+def update_incident(incident_id: str, update_data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    try:
+        db = _incidents_db()
+        try:
+            table = db.table("incidents")
+            doc_id = int(incident_id)
+            if not table.get(doc_id=doc_id):
+                return None
+            table.update(update_data, doc_ids=[doc_id])
+            doc = table.get(doc_id=doc_id)
+            return {**doc, "id": str(doc_id)} if doc else None
+        finally:
+            db.close()
+    except (ValueError, TypeError):
+        return None
+
+
+def seed_incidents(incidents: List[Dict[str, Any]]) -> int:
+    """Insert historical incidents once, keyed by original incident_id."""
+    db = _incidents_db()
+    inserted = 0
+    try:
+        table = db.table("incidents")
+        known = {doc.get("historical_id") for doc in table.all() if doc.get("historical_id")}
+        for incident in incidents:
+            historical_id = incident.get("historical_id")
+            if historical_id and historical_id in known:
+                continue
+            table.insert(incident)
+            if historical_id:
+                known.add(historical_id)
+            inserted += 1
+        return inserted
+    finally:
+        db.close()
 
 
 def get_db() -> TinyDB:
