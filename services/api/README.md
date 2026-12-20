@@ -201,29 +201,30 @@ The API will:
 
 ## API Endpoints
 
-### Analyze an incident CSV
+### Centralized incident manager
 
-`POST /api/incidents/analyze` accepts a multipart CSV upload (up to 10 MB) with
-the required incident columns and returns aggregate validation metrics. It does
-not return source rows or customer email addresses.
+The authenticated browser panel uses the operational endpoints below. The
+historical seed script imports the original CSV once as customer-origin
+incidents; ongoing incidents are created through `POST /api/incidents`.
+Records are stored separately at `services/api/data/incidents.json` in the
+current TinyDB-backed local implementation.
 
-```bash
-curl -F 'file=@incidents-trackflow.csv' http://localhost:8000/api/incidents/analyze
-```
+- `POST /api/incidents` — validate and register an incident; reporter identity
+  is linked to the authenticated user.
+- `GET /api/incidents` — query with `search`, `status`, `origin`, `country`,
+  `priority`, `limit`, and `offset` filters.
+- `GET /api/incidents/{id}` — fetch one incident.
+- `PATCH /api/incidents/{id}/status` — update its lifecycle state to `open`,
+  `in_progress`, `resolved`, or `discarded`.
+- `GET /api/incidents/summary` — aggregate totals by status, origin, priority,
+  country, and category.
 
-### Export incident analysis metrics
+Run the historical import from the repository root with
+`python scripts/seed_incidents.py`. Re-running it does not duplicate records.
 
-`POST /api/incidents/analyze/export` accepts the same upload and returns a
-`text/csv` attachment containing only metric/value rows.
-
-```bash
-curl -F 'file=@incidents-trackflow.csv' \
-  http://localhost:8000/api/incidents/analyze/export \
-  --output incident_analysis.csv
-```
-
-Both endpoints use the shared validation and report logic in
-`shared/incident_validation.py`.
+The prior CSV upload analysis/export endpoints are no longer mounted by the
+API. CSV is used only for the one-time historical seed; new reports must be
+submitted through the incident form.
 
 ### List All Suppliers
 

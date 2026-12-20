@@ -40,7 +40,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
     <header className="topbar"><div className="topbar-inner">
       <Link href="/" className="brand"><span className="brand-mark">T</span>TrackFlow</Link>
       <span className="topbar-divider" /><span className="workspace-label">Operations</span>
-      <nav className="topbar-nav"><Link href="/">Home</Link><Link href="/incidents">Incident analysis</Link><Link href="/profile">Profile</Link><Link href="/account/change-password">Change password</Link></nav>
+      <nav className="topbar-nav"><Link href="/">Home</Link><Link href="/incidents">Incident manager</Link><Link href="/profile">Profile</Link><Link href="/account/change-password">Change password</Link></nav>
       <span className="internal-label">{account?.email}</span>
       <button className="button secondary" onClick={() => { clearToken(); router.replace("/login"); }}>Log out</button>
     </div></header>

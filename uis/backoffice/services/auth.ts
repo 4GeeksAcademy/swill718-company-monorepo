@@ -29,6 +29,7 @@ const SAFE_MESSAGES: Record<number, string> = {
   409: "That information is already in use. Please review it and try again.",
   413: "This file is too large. Choose a smaller file and try again.",
   422: "Some information needs attention. Please review the form and try again.",
+  500: "We couldn’t save your changes because something went wrong. Please try again.",
 };
 
 async function responseError(response: Response): Promise<ApiError> {
@@ -56,8 +57,16 @@ export async function authorizedFetch(path: string, options: RequestInit = {}, a
     headers.set("Content-Type", "application/json");
   }
   let response: Response;
-  try { response = await fetch(path, { ...options, headers, cache: "no-store" }); }
-  catch { throw new ApiError("We couldn’t connect. Check your connection and try again.", 0); }
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 20000);
+  const signal = options.signal ?? controller.signal;
+  try { response = await fetch(path, { ...options, headers, signal, cache: "no-store" }); }
+  catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw new ApiError("This is taking longer than expected. Please try again.", 0);
+    }
+    throw new ApiError("We couldn’t connect. Check your connection and try again.", 0);
+  } finally { window.clearTimeout(timeout); }
   if (response.status === 401 && authenticated && typeof window !== "undefined") {
     clearToken();
     window.location.replace(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);

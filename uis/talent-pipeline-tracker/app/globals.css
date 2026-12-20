@@ -158,6 +158,39 @@ body:has(.panel[open]) { overflow: hidden; }
 /* ── Incident Analyzer (CX workspace) ──────────────────────────── */
 .incident-analyzer { max-width: 1336px; margin: 0 auto; padding: 39px 32px 48px; }
 
+/* ── Incident Manager ──────────────────────────────────────────── */
+.incident-form-section { margin-bottom: 20px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.incident-form-section summary { cursor: pointer; font-size: 15px; padding: 4px 0; }
+.incident-form { display: grid; gap: 13px; margin-top: 16px; }
+.incident-field { display: grid; gap: 6px; min-width: 0; font-size: 12px; font-weight: 700; }
+.incident-field input, .incident-field select, .incident-field textarea { min-height: 39px; font-size: 13px; font-weight: 450; }
+.incident-field textarea { resize: vertical; min-height: 92px; }
+.incident-actions { margin-top: 4px; }
+.incident-filters { display: grid; grid-template-columns: minmax(140px, 1fr) repeat(4, minmax(115px, .55fr)); gap: 8px; margin-bottom: 20px; }
+.incident-filters select, .incident-search { min-height: 36px; font-size: 12px; }
+.incident-search { min-height: 36px; font-size: 13px; padding: 8px 10px; }
+.feedback.error { padding: 11px 14px; margin-bottom: 15px; border-radius: 8px; font-size: 12px; line-height: 1.45; color: #782f2f; background: #fbebeb; border: 1px solid #f2d0d0; }
+.incident-insights { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px; padding: 17px 20px; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+.incident-insights h3 { font-size: 16px; margin-bottom: 12px; }
+.incident-summary-group { margin-bottom: 8px; }
+.incident-summary-group summary { cursor: pointer; font-size: 13px; padding: 4px 0; }
+.incident-summary-grid { padding: 8px 0; }
+.incident-bar { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.incident-bar-label { flex: none; font-size: 12px; min-width: 100px; }
+.incident-bar-fill { height: 8px; border-radius: 4px; background: var(--green); transition: width .2s; }
+.incident-bar-count { flex: none; font-size: 12px; font-weight: 700; min-width: 30px; text-align: right; }
+.incident-summary-total { margin-top: 10px; color: var(--muted); font-size: 12px; }
+.incident-table { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.incident-meta { color: var(--muted); font-size: 11px; }
+.status-badge { display: inline-block; padding: 3px 8px; border-radius: 30px; font-size: 11px; font-weight: 650; background: #eef0ef; color: #4a5951; }
+.status-badge.open { background: #eaf2fe; color: #315e97; }
+.status-badge.in_progress { background: #f0ebfb; color: #62418f; }
+.status-badge.resolved { background: #e6f5eb; color: #226246; }
+.status-badge.discarded { background: #fae9e9; color: #923b3b; }
+.pagination { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 13px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.pagination button { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font-size: 12px; font-weight: 650; }
+.pagination button:hover:not(:disabled) { background: var(--background); border-color: #bacdc1; }
+
 .drop-zone { border: 2px dashed var(--line); border-radius: 16px; background: #fff; padding: 48px; display: grid; place-items: center; transition: border-color .2s, background .2s; min-height: 320px; }
 .drop-zone:hover, .drop-zone.drag-over { border-color: var(--green); background: #fcfffd; }
 

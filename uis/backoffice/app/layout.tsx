@@ -4,7 +4,7 @@ import { AuthShell } from "@/components/auth-shell";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "TrackFlow Backoffice",
+  title: "TrackFlow Operations",
   description: "Internal operations workspace for TrackFlow.",
 };
 

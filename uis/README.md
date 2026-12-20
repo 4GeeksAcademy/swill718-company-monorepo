@@ -11,7 +11,7 @@ The two main projects stored here are:
 
 - [TrackFlow public website](./website/README.md): company landing page, logistics inquiry form, and privacy preview. Semantic HTML and JavaScript with Vite and Tailwind CSS. Run from `uis/website` with `npm ci` and `npx vite --host 0.0.0.0 --port 5173`.
 - [TrackFlow Talent Pipeline](./talent-pipeline-tracker/README.md): Next.js and TypeScript recruiting workspace for browsing applications, updating hiring progress, and managing candidate notes. Run from `uis/talent-pipeline-tracker` with `npm ci` and `npm run dev -- --hostname 127.0.0.1`.
-- [TrackFlow Backoffice](./backoffice/README.md): internal operations UI with incident analysis and CSV export, backed by the FastAPI incident endpoints.
+- [TrackFlow Backoffice](./backoffice/README.md): internal operations UI with browser-based incident registration, shared querying, lifecycle management, and aggregate metrics, backed by the FastAPI incident endpoints.
 
 Organize `uis/` by **different concerns** — each subfolder covers a distinct area of the company (for example, public web vs internal operations) and includes its own technical and functional documentation.
 

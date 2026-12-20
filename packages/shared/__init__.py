@@ -1,0 +1,1 @@
+"""Shared contracts and utilities for API and repository tooling."""

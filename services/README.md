@@ -4,6 +4,12 @@ This folder contains **all the backend services** (APIs and background workers) 
 
 Each subfolder inside `services/` must correspond to **one specific service** (for example: `admin-api`, `data-processor-worker`) and include its own technical and functional documentation.
 
+The existing `api/` service now also exposes centralized incident management
+endpoints at `/api/incidents` for browser registration, filters, lifecycle
+updates, and aggregate summaries. Historical incidents are seeded separately
+by `scripts/seed_incidents.py`; the former CSV analysis/export routes are no
+longer exposed.
+
 - **Main purpose**: to centralize all the backend logic, APIs, and queue consumers that support the company's use cases.
 - **Recommendation**: document in this file (or in sub-READMEs) the services you add, their objective, the technology used, and how to run them.
 
