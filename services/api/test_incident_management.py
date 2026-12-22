@@ -70,7 +70,7 @@ class IncidentRoutesTest(unittest.TestCase):
             with self.assertRaises(HTTPException) as error:
                 routes.read_incident("not-found")
         self.assertEqual(error.exception.status_code, 404)
-        self.assertIn("couldn\u2019t find", error.exception.detail)
+        self.assertIn("couldn't find", error.exception.detail)
 
 
 class IncidentSeedTest(unittest.TestCase):

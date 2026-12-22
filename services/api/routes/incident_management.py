@@ -13,6 +13,16 @@ from packages.shared.incidents import IncidentSummary
 
 router = APIRouter(prefix="/api/incidents", tags=["incident management"], dependencies=[Depends(get_current_user)])
 
+# ── Lifecycle state machine ──────────────────────────────────────────
+# Valid transitions between incident statuses. Terminal states (resolved,
+# discarded) have no outgoing transitions.
+VALID_TRANSITIONS: dict[str, set[str]] = {
+    "open": {"in_progress", "discarded"},
+    "in_progress": {"resolved", "discarded"},
+    "resolved": set(),
+    "discarded": set(),
+}
+
 
 def _record(raw: dict[str, Any]) -> IncidentRecord:
     return IncidentRecord.model_validate(raw)
@@ -71,7 +81,15 @@ def incident_summary() -> IncidentSummary:
 def change_incident_status(incident_id: str, payload: IncidentStatusUpdate, user: dict[str, Any] = Depends(get_current_user)) -> IncidentRecord:
     incident = get_incident(incident_id)
     if not incident:
-        raise HTTPException(status_code=404, detail="We couldn’t find that incident.")
+        raise HTTPException(status_code=404, detail="We couldn't find that incident.")
+    current = incident["status"]
+    allowed = VALID_TRANSITIONS.get(current, set())
+    if payload.status not in allowed:
+        desc = ", ".join(sorted(allowed)) if allowed else "none (terminal state)"
+        raise HTTPException(
+            status_code=422,
+            detail=f"Cannot transition from '{current}' to '{payload.status}'. Allowed targets: {desc}.",
+        )
     update = {"status": payload.status, "updated_at": datetime.now(timezone.utc).isoformat(), "updated_by_user_id": user.get("id")}
     changed = update_incident(incident_id, update)
     return _record(changed)  # type: ignore[arg-type]
@@ -81,5 +99,5 @@ def change_incident_status(incident_id: str, payload: IncidentStatusUpdate, user
 def read_incident(incident_id: str) -> IncidentRecord:
     incident = get_incident(incident_id)
     if not incident:
-        raise HTTPException(status_code=404, detail="We couldn’t find that incident.")
+        raise HTTPException(status_code=404, detail="We couldn't find that incident.")
     return _record(incident)
