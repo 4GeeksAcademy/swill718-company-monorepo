@@ -20,6 +20,7 @@ for path in (str(ROOT), str(API_ROOT)):
     if path not in sys.path:
         sys.path.insert(0, path)
 
+from shared.incident_validation import validate_record as shared_validate_record  # noqa: E402
 from packages.shared.incidents import IncidentInput  # noqa: E402
 from database import seed_incidents  # noqa: E402
 
@@ -42,17 +43,17 @@ def _convert(row: dict[str, str], index: int) -> dict[str, Any] | None:
     identifier = row.get("incident_id", "").strip()
     csv_status = row.get("status", "").strip().upper()
 
-    # Discard rows with empty description (per BRIEFING title derivation)
-    if not description:
-        print(f"Skipping row {index}: empty description — cannot derive title", file=sys.stderr)
+    # ── Shared validation (same rules as the analyzer) ──────────────
+    shared_errors = shared_validate_record(row)
+    if shared_errors:
+        reasons = "; ".join(shared_errors)
+        print(f"Skipping row {index} ({identifier or 'no-id'}): shared validation failed — {reasons}", file=sys.stderr)
         return None
 
     # Derive title as first 120 chars of description per BRIEFING
     title = description[:120].strip()
-    if not title:
-        print(f"Skipping row {index}: title empty after trimming", file=sys.stderr)
-        return None
 
+    # ── Domain mapping ───────────────────────────────────────────────
     branch = BRANCH_MAP.get(country)
     category = CATEGORY_MAP.get(category_key)
     status = STATUS_MAP.get(csv_status)
@@ -78,6 +79,7 @@ def _convert(row: dict[str, str], index: int) -> dict[str, Any] | None:
     except ValueError:
         created_at = datetime.now(timezone.utc)
 
+    raw_email = row.get("customer_email", "").strip()
     data = {
         "title": title,
         "description": description,
@@ -85,7 +87,7 @@ def _convert(row: dict[str, str], index: int) -> dict[str, Any] | None:
         "reporter": "Historical customer report",
         "branch": branch,
         "category": category,
-        "customer_email": None,
+        "customer_email": raw_email or None,
         "tracking_number": row.get("tracking_number", "").strip() or None,
     }
 
