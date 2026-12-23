@@ -12,3 +12,10 @@ members = ["services/api"]
 
 [tool.uv.sources]
 trackflow-supplier-api = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "httpx>=0.24.1",
+    "pytest>=8.4.2",
+    "pytest-cov>=7.1.0",
+]

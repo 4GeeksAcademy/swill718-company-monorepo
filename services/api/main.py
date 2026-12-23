@@ -68,10 +68,19 @@ async def unexpected_error_handler(request: Request, exc: Exception) -> JSONResp
 
 @app.exception_handler(RequestValidationError)
 async def request_validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
-    """Return safe, human-readable validation feedback without echoing input."""
+    """Return validation feedback that names each problematic field."""
+    field_errors = []
+    for error in exc.errors():
+        field = ".".join(str(loc) for loc in error.get("loc", []) if loc not in ("body", "query", "path"))
+        msg = error.get("msg", "Invalid value")
+        if field:
+            field_errors.append(f"{field}: {msg}")
+        else:
+            field_errors.append(msg)
+    detail = "; ".join(field_errors) if field_errors else "Some information needs attention. Please review the submitted fields and try again."
     return JSONResponse(
         status_code=422,
-        content={"detail": "Some information needs attention. Please review the submitted fields and try again."},
+        content={"detail": detail},
     )
 
 # Add CORS middleware
