@@ -18,3 +18,17 @@ packages = ["routes"]
 
 [tool.setuptools.dynamic]
 dependencies = { file = ["requirements.txt"] }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+filterwarnings = [
+    "ignore::DeprecationWarning:jose.*",
+]
+
+[dependency-groups]
+dev = [
+    "pytest-mock>=3.15.1",
+]
